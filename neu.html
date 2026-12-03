@@ -55,6 +55,7 @@
         const W = 960, H = 640, R = 9, STEP = 1 / 120, MAX_STEPS = 10;
         // Gravity acts only within the visible outermost ring.
         const RING_EXTRA = 38;
+        const GOAL_CAPTURE_RADIUS = 17, GOAL_HILL_RADIUS = 72, GOAL_HILL_POWER = 220000, GOAL_ENTRY_SPEED = 180;
         // Fairways are polygons. All coordinates are in Phaser's 960 x 640 world.
         const LEVELS = [
             {
@@ -95,17 +96,30 @@
             courseG.fillStyle(0x216d54); polygon(courseG, l.path); courseG.fillPath();
             // Decorative details remain inside the course.
             for (const [x, y, r] of l.obstacles) { courseG.fillStyle(0x142d31); courseG.fillCircle(x + 3, y + 4, r + 6); courseG.fillStyle(0x9cb6aa); courseG.fillCircle(x, y, r + 4); courseG.fillStyle(0x465c5d); courseG.fillCircle(x, y, r); courseG.fillStyle(0x6f8582); courseG.fillCircle(x - r * .2, y - r * .25, r * .45); }
-            courseG.fillStyle(0x081915); courseG.fillCircle(l.goal[0], l.goal[1], 17); courseG.lineStyle(3, 0xd2f6c9); courseG.strokeCircle(l.goal[0], l.goal[1], 18);
-            courseG.lineStyle(3, 0xf9e9a3); courseG.beginPath(); courseG.moveTo(l.goal[0] + 12, l.goal[1] - 5); courseG.lineTo(l.goal[0] + 12, l.goal[1] - 75); courseG.strokePath();
-            courseG.fillStyle(0xffc86a); courseG.fillTriangle(l.goal[0] + 12, l.goal[1] - 74, l.goal[0] + 60, l.goal[1] - 60, l.goal[0] + 12, l.goal[1] - 48);
+            const [goalX, goalY] = l.goal;
+            const goalRadius = 18, poleX = goalX + 12;
+            const poleBaseY = goalY - Math.sqrt(goalRadius ** 2 - (poleX - goalX) ** 2);
+            courseG.fillStyle(0x55dfff, .12); courseG.fillCircle(goalX, goalY, 30);
+            courseG.lineStyle(7, 0x55dfff, .18); courseG.strokeCircle(goalX, goalY, 24);
+            courseG.fillStyle(0xb9f4ff); courseG.fillCircle(goalX, goalY, 12);
+            courseG.fillStyle(0xffffff); courseG.fillCircle(goalX, goalY, 5);
+            courseG.lineStyle(3, 0xffffff); courseG.strokeCircle(goalX, goalY, goalRadius);
+            courseG.lineStyle(3, 0xf9e9a3); courseG.beginPath(); courseG.moveTo(poleX, poleBaseY); courseG.lineTo(poleX, goalY - 75); courseG.strokePath();
+            courseG.fillStyle(0xffc86a); courseG.fillTriangle(poleX, goalY - 74, goalX + 60, goalY - 60, poleX, goalY - 48);
             hud.setText(`HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${l.name}    |    PAR ${l.par}    |    STROKES ${strokes}    |    TOTAL ${total}`);
-            notice.setText(''); help.setText('Drag backward from the ball to shoot. Gravity only acts inside the purple rings.'); ballShape.setPosition(ball.x, ball.y);
+            notice.setText(''); help.setText('Purple rings pull; the whitehole repels slow shots; hit it fast to score.'); ballShape.setPosition(ball.x, ball.y);
         }
         function lose() { if (won || lost) return; lost = true; notice.setText('SWALLOWED!\nPress R to retry'); }
         function win() { if (won || lost) return; won = true; notice.setText(`HOLE COMPLETE!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for next hole`); }
         function step(dt) {
             if (won || lost) return; const l = LEVELS[levelIndex]; let ax = 0, ay = 0;
             for (const [x, y, r, power] of l.holes) { const dx = x - ball.x, dy = y - ball.y, d = len(dx, dy); if (d < r + R * .5) { lose(); return; } if (d > r + RING_EXTRA) continue; const f = Math.min(2500, power / Math.max(1000, d * d)); ax += f * dx / Math.max(1, d); ay += f * dy / Math.max(1, d); }
+            const hillDx = ball.x - l.goal[0], hillDy = ball.y - l.goal[1], hillDistance = len(hillDx, hillDy);
+            if (hillDistance > 0 && hillDistance < GOAL_HILL_RADIUS) {
+                const hillForce = Math.min(2500, GOAL_HILL_POWER / Math.max(1000, hillDistance * hillDistance));
+                ax += hillForce * hillDx / hillDistance;
+                ay += hillForce * hillDy / hillDistance;
+            }
             ball.vx += ax * dt; ball.vy += ay * dt; const damp = Math.exp(-.9 * dt); ball.vx *= damp; ball.vy *= damp;
             const oldX = ball.x, oldY = ball.y; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
             // Resolve collisions with fairway boundary segments, with inward normals.
@@ -122,7 +136,29 @@
             }
             // Round bumpers inside the fairway.
             for (const [x, y, r] of l.obstacles) { const dx = ball.x - x, dy = ball.y - y, d = len(dx, dy); if (d < R + r + 4) { const nx = dx / (d || 1), ny = dy / (d || 1); ball.x = x + nx * (R + r + 4); ball.y = y + ny * (R + r + 4); const vn = ball.vx * nx + ball.vy * ny; if (vn < 0) { ball.vx -= 1.8 * vn * nx; ball.vy -= 1.8 * vn * ny; } } }
-            if (len(ball.x - l.goal[0], ball.y - l.goal[1]) < 17 && len(ball.vx, ball.vy) < 150) win();
+            const goalDx = ball.x - l.goal[0], goalDy = ball.y - l.goal[1], goalDistance = len(goalDx, goalDy);
+            if (goalDistance < GOAL_CAPTURE_RADIUS) {
+                let normalX, normalY;
+                if (goalDistance > 0) {
+                    normalX = goalDx / goalDistance;
+                    normalY = goalDy / goalDistance;
+                } else {
+                    const previousDx = oldX - l.goal[0], previousDy = oldY - l.goal[1], previousDistance = len(previousDx, previousDy);
+                    normalX = previousDistance > 0 ? previousDx / previousDistance : 1;
+                    normalY = previousDistance > 0 ? previousDy / previousDistance : 0;
+                }
+                const inwardSpeed = -(ball.vx * normalX + ball.vy * normalY);
+                if (inwardSpeed >= GOAL_ENTRY_SPEED) {
+                    win();
+                } else {
+                    ball.x = l.goal[0] + normalX * GOAL_CAPTURE_RADIUS;
+                    ball.y = l.goal[1] + normalY * GOAL_CAPTURE_RADIUS;
+                    if (inwardSpeed > 0) {
+                        ball.vx += 1.8 * inwardSpeed * normalX;
+                        ball.vy += 1.8 * inwardSpeed * normalY;
+                    }
+                }
+            }
             if (len(ball.vx, ball.vy) < 1) { ball.vx = 0; ball.vy = 0; }
         }
         function draw(time) {
@@ -136,7 +172,7 @@
                     dynamicG.strokeCircle(x, y, r + 3 + distance);
                 }
                 const pulse = (time % 2400) / 2400;
-                const pulseRadius = r + 10 + pulse * (RING_EXTRA - 10);
+                const pulseRadius = r + RING_EXTRA - pulse * (RING_EXTRA - 10);
                 const pulseAlpha = .55 * Math.sin(Math.PI * pulse) * Math.exp(-pulse * 2.5);
                 dynamicG.lineStyle(2, 0xcda1ff, pulseAlpha);
                 dynamicG.strokeCircle(x, y, pulseRadius);
@@ -147,6 +183,17 @@
                 dynamicG.fillStyle(0x000000);
                 dynamicG.fillCircle(x, y, r - 5);
             }
+            const [goalX, goalY] = l.goal;
+            for (let distance = GOAL_HILL_RADIUS - GOAL_CAPTURE_RADIUS; distance >= 0; distance -= 2) {
+                const alpha = .14 * Math.exp(-distance / 18);
+                dynamicG.lineStyle(2, 0x55dfff, alpha);
+                dynamicG.strokeCircle(goalX, goalY, GOAL_CAPTURE_RADIUS + distance);
+            }
+            const pulse = (time % 2400) / 2400;
+            const pulseRadius = GOAL_CAPTURE_RADIUS + 4 + pulse * (GOAL_HILL_RADIUS - GOAL_CAPTURE_RADIUS - 4);
+            const pulseAlpha = .55 * Math.sin(Math.PI * pulse) * Math.exp(-pulse * 2.5);
+            dynamicG.lineStyle(2, 0xe7fcff, pulseAlpha);
+            dynamicG.strokeCircle(goalX, goalY, pulseRadius);
             if (dragging && !won && !lost) { const dx = ball.x - aimX, dy = ball.y - aimY, d = len(dx, dy), m = Math.min(150, d), nx = dx / (d || 1), ny = dy / (d || 1); dynamicG.lineStyle(4, 0xffe7a3); dynamicG.beginPath(); dynamicG.moveTo(ball.x, ball.y); dynamicG.lineTo(ball.x + nx * m * 1.7, ball.y + ny * m * 1.7); dynamicG.strokePath(); dynamicG.fillStyle(0xffe7a3); dynamicG.fillCircle(ball.x + nx * m * 1.7, ball.y + ny * m * 1.7, 5); }
             ballShape.setPosition(ball.x, ball.y);
         }
