@@ -1,0 +1,3049 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#07111d">
+    <title>Fieldwork: Third Year | Deep Space Research</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@4.0.0/dist/phaser.js"></script>
+    <style>
+        :root {
+            color-scheme: dark;
+            --ink: #e8f4f3;
+            --muted: #9ab2bc;
+            --cyan: #66e4e6;
+            --gold: #f2c879;
+            --violet: #ad9bff;
+            --danger: #ff8e7d;
+            --panel: rgba(8, 20, 33, .96);
+            --panel-edge: rgba(102, 228, 230, .32);
+            --surface: #0c1a28;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            min-width: 320px;
+            min-height: 100%;
+            background: #07111d
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 18% 0%, rgba(32, 73, 95, .35), transparent 42%),
+                radial-gradient(ellipse at 88% 18%, rgba(89, 62, 122, .16), transparent 35%),
+                #07111d;
+            font: 15px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button {
+            color: inherit;
+            font: inherit
+        }
+
+        button:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 3px
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: .48
+        }
+
+        .page-frame {
+            width: min(1120px, 100%);
+            margin: 0 auto;
+            padding: 18px 22px 24px
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 auto 16px;
+            max-width: 960px
+        }
+
+        .brand-lockup {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border: 1px solid rgba(102, 228, 230, .5);
+            border-radius: 50%;
+            color: var(--cyan);
+            background: rgba(102, 228, 230, .08);
+            font-size: 21px
+        }
+
+        .brand-copy p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase
+        }
+
+        .brand-copy h1 {
+            margin: 1px 0 0;
+            color: var(--ink);
+            font-size: 18px;
+            letter-spacing: .02em
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .quiet-button,
+        .action-button,
+        .touch-button,
+        .mission-button,
+        .upgrade-button {
+            border: 1px solid rgba(154, 178, 188, .4);
+            border-radius: 10px;
+            background: #142534;
+            cursor: pointer;
+            transition: background-color .15s ease, border-color .15s ease, transform .15s ease
+        }
+
+        .quiet-button {
+            min-height: 40px;
+            padding: 8px 13px;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .quiet-button:hover:not(:disabled),
+        .action-button:hover:not(:disabled),
+        .mission-button:hover:not(:disabled),
+        .upgrade-button:hover:not(:disabled),
+        .touch-button:hover:not(:disabled) {
+            border-color: var(--cyan);
+            background: #1b3547
+        }
+
+        .action-button {
+            min-height: 44px;
+            padding: 10px 18px;
+            border-color: rgba(102, 228, 230, .58);
+            color: #06151d;
+            background: var(--cyan);
+            font-weight: 800
+        }
+
+        .action-button:hover:not(:disabled) {
+            color: #06151d;
+            background: #91f0ea;
+            transform: translateY(-1px)
+        }
+
+        .action-button.secondary {
+            color: var(--ink);
+            background: #142b39
+        }
+
+        .game-app {
+            --oxygen-color: var(--cyan);
+            width: min(960px, 100%);
+            margin: 0 auto
+        }
+
+        .mission-dashboard {
+            display: grid;
+            grid-template-columns: minmax(180px, 1.1fr) minmax(220px, 1.7fr) auto;
+            align-items: center;
+            gap: 12px;
+            min-height: 64px;
+            margin-bottom: 8px;
+            padding: 10px 14px;
+            border: 1px solid rgba(154, 178, 188, .16);
+            border-radius: 13px;
+            background: rgba(12, 26, 40, .78)
+        }
+
+        .mission-id {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        #mission-name {
+            display: block;
+            color: var(--ink);
+            font-size: 15px;
+            font-weight: 800
+        }
+
+        #mission-objective {
+            margin: 0;
+            color: #c1d5dc;
+            font-size: 13px
+        }
+
+        .dashboard-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px
+        }
+
+        .sample-count {
+            min-width: 72px;
+            color: var(--gold);
+            font-size: 13px;
+            font-weight: 800;
+            text-align: right
+        }
+
+        .meter-group {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 10px
+        }
+
+        .meter-card {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 9px;
+            min-height: 40px;
+            padding: 7px 11px;
+            border: 1px solid rgba(154, 178, 188, .14);
+            border-radius: 10px;
+            background: rgba(12, 26, 40, .76)
+        }
+
+        .meter-name {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .1em
+        }
+
+        .meter-track {
+            height: 9px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #233541
+        }
+
+        .meter-fill {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--oxygen-color);
+            transition: width .18s linear
+        }
+
+        #heat-fill {
+            background: linear-gradient(90deg, #72dcc6, #f3c76e 72%, #ff806f)
+        }
+
+        #jetpack-fill {
+            background: linear-gradient(90deg, #62b9ff, #7be8e0)
+        }
+
+        .meter-value {
+            min-width: 34px;
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+            font-size: 11px;
+            text-align: right
+        }
+
+        .game-app[data-warning="oxygen"] {
+            --oxygen-color: #ff9a76
+        }
+
+        .game-app[data-warning="heat"] #heat-fill {
+            background: #ff7068
+        }
+
+        .status-strip {
+            min-height: 24px;
+            margin: 0 2px 6px;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .status-strip[data-kind="warning"] {
+            color: #ffd47c
+        }
+
+        .status-strip[data-kind="danger"] {
+            color: #ff9d8d
+        }
+
+        .status-strip[data-kind="success"] {
+            color: #8de6bd
+        }
+
+        #stage-shell {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid rgba(102, 228, 230, .3);
+            border-radius: 16px;
+            background: #081522;
+            box-shadow: 0 18px 55px rgba(0, 0, 0, .32)
+        }
+
+        #game-container {
+            width: 100%;
+            aspect-ratio: 8 / 5;
+            overflow: hidden;
+            background: #081522
+        }
+
+        #game-container canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            user-select: none
+        }
+
+        #screen-panels {
+            position: absolute;
+            z-index: 4;
+            inset: 0;
+            pointer-events: none
+        }
+
+        .screen-panel {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            overflow-y: auto;
+            padding: clamp(12px, 3vw, 30px);
+            background: rgba(5, 14, 25, .79);
+            pointer-events: auto
+        }
+
+        .screen-panel[hidden] {
+            display: none
+        }
+
+        .panel-card {
+            width: min(100%, 630px);
+            max-height: 100%;
+            overflow-y: auto;
+            padding: clamp(16px, 3.5vw, 30px);
+            border: 1px solid var(--panel-edge);
+            border-radius: 17px;
+            background:
+                linear-gradient(145deg, rgba(20, 45, 59, .97), rgba(8, 20, 34, .98));
+            box-shadow: 0 20px 70px rgba(0, 0, 0, .42)
+        }
+
+        .panel-kicker {
+            margin: 0 0 8px;
+            color: var(--cyan);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: .18em;
+            text-align: center;
+            text-transform: uppercase
+        }
+
+        .panel-card h2 {
+            margin: 0 0 10px;
+            color: #f4f8f6;
+            font-size: clamp(23px, 4.3vw, 37px);
+            line-height: 1.08;
+            text-align: center
+        }
+
+        .panel-lede {
+            max-width: 530px;
+            margin: 0 auto 16px;
+            color: #c1d5dc;
+            text-align: center
+        }
+
+        .story-line {
+            margin: 0 auto 18px;
+            padding: 12px 14px;
+            border-left: 3px solid var(--gold);
+            color: #f1dfb8;
+            background: rgba(242, 200, 121, .07);
+            line-height: 1.55
+        }
+
+        .quick-controls {
+            margin: 12px 0 18px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center
+        }
+
+        .panel-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 9px;
+            margin-top: 16px
+        }
+
+        .mission-list {
+            display: grid;
+            gap: 8px;
+            margin: 16px 0
+        }
+
+        .mission-button {
+            display: grid;
+            grid-template-columns: 38px 1fr auto;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 58px;
+            padding: 9px 12px;
+            text-align: left
+        }
+
+        .mission-number {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border: 1px solid rgba(102, 228, 230, .45);
+            border-radius: 50%;
+            color: var(--cyan);
+            font-size: 13px;
+            font-weight: 900
+        }
+
+        .mission-title {
+            display: block;
+            color: var(--ink);
+            font-weight: 800
+        }
+
+        .mission-subtitle {
+            display: block;
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .mission-state {
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 800
+        }
+
+        .upgrade-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 17px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(154, 178, 188, .2)
+        }
+
+        .upgrade-heading h3 {
+            margin: 0;
+            color: #dce9e9;
+            font-size: 14px
+        }
+
+        #credit-count {
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: 800
+        }
+
+        .upgrade-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 9px
+        }
+
+        .upgrade-button {
+            min-height: 92px;
+            padding: 9px;
+            text-align: left
+        }
+
+        .upgrade-button strong,
+        .upgrade-button span {
+            display: block
+        }
+
+        .upgrade-button strong {
+            margin-bottom: 4px;
+            color: var(--cyan);
+            font-size: 12px
+        }
+
+        .upgrade-button span {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.35
+        }
+
+        .upgrade-button .upgrade-cost {
+            margin-top: 5px;
+            color: var(--gold)
+        }
+
+        #save-state {
+            min-height: 18px;
+            margin: 9px 0 0;
+            color: var(--muted);
+            font-size: 10px;
+            text-align: center
+        }
+
+        .tutorial-list {
+            display: grid;
+            gap: 9px;
+            margin: 16px 0;
+            padding: 0;
+            list-style: none
+        }
+
+        .tutorial-list li {
+            display: grid;
+            grid-template-columns: 28px 1fr;
+            gap: 9px;
+            color: #c9d9dd;
+            font-size: 13px
+        }
+
+        .step-index {
+            display: grid;
+            width: 25px;
+            height: 25px;
+            place-items: center;
+            border-radius: 50%;
+            color: #06151d;
+            background: var(--gold);
+            font-size: 11px;
+            font-weight: 900
+        }
+
+        .report-grade {
+            display: grid;
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 12px;
+            place-items: center;
+            border: 2px solid rgba(242, 200, 121, .65);
+            border-radius: 50%;
+            color: var(--gold);
+            background: rgba(242, 200, 121, .09);
+            font-size: 38px;
+            font-weight: 900
+        }
+
+        #report-summary {
+            margin: 0 0 14px;
+            color: #c1d5dc;
+            text-align: center
+        }
+
+        .report-breakdown {
+            display: grid;
+            gap: 5px;
+            margin: 12px 0;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(3, 12, 21, .5)
+        }
+
+        .report-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: #b7cbd0;
+            font-size: 12px
+        }
+
+        .report-row strong {
+            color: var(--ink)
+        }
+
+        .report-note {
+            min-height: 20px;
+            margin: 10px 0 0;
+            color: var(--gold);
+            font-size: 12px;
+            text-align: center
+        }
+
+        .touch-controls {
+            display: none;
+            grid-template-columns: repeat(6, minmax(44px, 1fr));
+            gap: 8px;
+            width: min(100%, 560px);
+            margin: 12px auto 0;
+            touch-action: none
+        }
+
+        .touch-button {
+            min-height: 54px;
+            padding: 7px 4px;
+            color: #dce9e9;
+            font-size: 12px;
+            font-weight: 800;
+            touch-action: none;
+            user-select: none
+        }
+
+        .touch-button[data-action="drill"] {
+            border-color: rgba(242, 200, 121, .55);
+            color: var(--gold);
+            background: #352b1e
+        }
+
+        .touch-button[aria-pressed="true"] {
+            border-color: var(--cyan);
+            color: #07111d;
+            background: var(--cyan)
+        }
+
+        .control-note {
+            margin: 10px 0 0;
+            color: #7f99a4;
+            font-size: 11px;
+            text-align: center
+        }
+
+        .status-line {
+            min-height: 22px;
+            margin: 9px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+            text-align: center
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0
+        }
+
+        kbd {
+            padding: 1px 5px;
+            border: 1px solid rgba(154, 178, 188, .45);
+            border-radius: 4px;
+            color: #d4e4e7;
+            background: #132635;
+            font: 11px ui-monospace, SFMono-Regular, Consolas, monospace
+        }
+
+        @media (pointer: coarse), (max-width: 760px) {
+            .game-app[data-state="playing"] .touch-controls {
+                display: grid
+            }
+
+            .page-frame {
+                padding: 12px 12px 18px
+            }
+
+            .mission-dashboard {
+                grid-template-columns: 1fr auto;
+                gap: 7px 10px;
+                min-height: 58px;
+                padding: 8px 10px
+            }
+
+            #mission-objective {
+                grid-column: 1 / -1;
+                grid-row: 2;
+                font-size: 11px
+            }
+
+            .dashboard-right {
+                grid-column: 2;
+                grid-row: 1
+            }
+
+            .meter-group {
+                gap: 6px
+            }
+
+            .meter-card {
+                grid-template-columns: 1fr auto;
+                gap: 5px 8px;
+                padding: 6px 8px
+            }
+
+            .meter-name {
+                grid-column: 1;
+                grid-row: 1
+            }
+
+            .meter-track {
+                grid-column: 1;
+                grid-row: 2
+            }
+
+            .meter-value {
+                grid-column: 2;
+                grid-row: 1 / span 2
+            }
+
+            .status-strip {
+                min-height: 20px;
+                margin-bottom: 4px;
+                font-size: 10px
+            }
+
+            .brand-header {
+                margin-bottom: 10px
+            }
+
+            .brand-mark {
+                width: 36px;
+                height: 36px
+            }
+
+            .brand-copy h1 {
+                font-size: 15px
+            }
+
+            .quiet-button {
+                min-height: 36px;
+                padding: 6px 9px;
+                font-size: 11px
+            }
+
+            .screen-panel {
+                align-items: start;
+                padding: 8px
+            }
+
+            .panel-card {
+                max-height: none;
+                padding: 14px
+            }
+
+            .panel-kicker {
+                margin-bottom: 5px;
+                font-size: 9px
+            }
+
+            .panel-lede {
+                margin-bottom: 10px;
+                font-size: 12px
+            }
+
+            .story-line {
+                margin-bottom: 10px;
+                padding: 8px 10px;
+                font-size: 11px
+            }
+
+            .quick-controls {
+                margin: 8px 0 10px;
+                font-size: 10px
+            }
+
+            .panel-actions {
+                gap: 7px;
+                margin-top: 10px
+            }
+
+            .action-button {
+                min-height: 40px;
+                padding: 8px 12px;
+                font-size: 12px
+            }
+
+            .mission-list {
+                gap: 6px;
+                margin: 10px 0
+            }
+
+            .mission-button {
+                min-height: 48px;
+                grid-template-columns: 32px 1fr auto;
+                gap: 7px;
+                padding: 6px 8px
+            }
+
+            .mission-number {
+                width: 29px;
+                height: 29px
+            }
+
+            .mission-title {
+                font-size: 12px
+            }
+
+            .mission-subtitle,
+            .mission-state {
+                font-size: 9px
+            }
+
+            .upgrade-list {
+                gap: 5px
+            }
+
+            .upgrade-button {
+                min-height: 86px;
+                padding: 7px
+            }
+
+            .upgrade-button strong {
+                font-size: 10px
+            }
+
+            .upgrade-button span {
+                font-size: 9px
+            }
+
+            .touch-controls {
+                gap: 6px;
+                margin-top: 8px
+            }
+
+            .touch-button {
+                min-height: 48px;
+                font-size: 11px
+            }
+
+            .control-note,
+            .status-line {
+                font-size: 10px
+            }
+        }
+
+        @media (max-width: 420px) {
+            .page-frame {
+                padding-right: 8px;
+                padding-left: 8px
+            }
+
+            .brand-header {
+                gap: 8px
+            }
+
+            .brand-lockup {
+                gap: 8px
+            }
+
+            .brand-copy p {
+                font-size: 9px
+            }
+
+            .brand-copy h1 {
+                font-size: 13px
+            }
+
+            .header-actions {
+                gap: 5px
+            }
+
+            .touch-controls {
+                grid-template-columns: repeat(6, minmax(40px, 1fr));
+                gap: 4px
+            }
+
+            .touch-button {
+                padding: 5px 2px;
+                font-size: 10px
+            }
+        }
+
+        @media (max-height: 560px) and (min-width: 761px) {
+            .page-frame {
+                padding-top: 8px;
+                padding-bottom: 8px
+            }
+
+            .brand-header {
+                margin-bottom: 6px
+            }
+
+            .mission-dashboard {
+                min-height: 48px;
+                padding: 6px 10px
+            }
+
+            .meter-group {
+                margin-bottom: 4px
+            }
+
+            #game-container {
+                max-height: 48vh
+            }
+
+            .screen-panel {
+                padding: 10px
+            }
+
+            .panel-card {
+                padding: 14px
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-frame">
+        <header class="brand-header">
+            <div class="brand-lockup">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <div class="brand-copy">
+                    <p>DHBW Stuttgart · Field Lab</p>
+                    <h1>Deep Space Research</h1>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="pause-button" class="quiet-button" type="button" disabled>Pause</button>
+                <button id="sound-toggle" class="quiet-button" type="button" aria-pressed="false">Sound: Off</button>
+            </div>
+        </header>
+
+        <main class="game-app" id="game-app" data-state="menu">
+            <section class="mission-dashboard" aria-label="Expedition status">
+                <div>
+                    <span class="mission-id" id="mission-id">YEAR 3 · CAPSTONE FIELDWORK</span>
+                    <strong id="mission-name">Awaiting field assignment</strong>
+                </div>
+                <p id="mission-objective">Pass the last exam. Begin the research project.</p>
+                <div class="dashboard-right">
+                    <span class="sample-count" id="sample-count">SAMPLES 0 / 0</span>
+                </div>
+            </section>
+
+            <section class="meter-group" aria-label="Suit and tool condition">
+                <div class="meter-card">
+                    <span class="meter-name">OXYGEN</span>
+                    <div class="meter-track" id="oxygen-meter" role="progressbar"
+                        aria-label="Oxygen supply" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                        <div class="meter-fill" id="oxygen-fill"></div>
+                    </div>
+                    <span class="meter-value" id="oxygen-value">100%</span>
+                </div>
+                <div class="meter-card">
+                    <span class="meter-name">DRILL HEAT</span>
+                    <div class="meter-track" id="heat-meter" role="progressbar"
+                        aria-label="Drill heat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div class="meter-fill" id="heat-fill"></div>
+                    </div>
+                    <span class="meter-value" id="heat-value">0%</span>
+                </div>
+                <div class="meter-card">
+                    <span class="meter-name">JETPACK</span>
+                    <div class="meter-track" id="jetpack-meter" role="progressbar"
+                        aria-label="Jetpack fuel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                        <div class="meter-fill" id="jetpack-fill"></div>
+                    </div>
+                    <span class="meter-value" id="jetpack-value">100%</span>
+                </div>
+            </section>
+
+            <p class="status-strip" id="status-strip" data-kind="neutral">Field systems ready.</p>
+
+            <section id="stage-shell" aria-label="Space excavation game">
+                <div id="game-container"></div>
+                <div id="screen-panels">
+                    <section class="screen-panel" id="welcome-panel" role="dialog"
+                        aria-modal="true" aria-labelledby="welcome-title">
+                        <div class="panel-card">
+                            <p class="panel-kicker">The final exam is behind you</p>
+                            <h2 id="welcome-title">Your third year begins underground.</h2>
+                            <p class="panel-lede">
+                                Your capstone team has a new assignment: explore three strange worlds,
+                                bring home evidence, and write the first field report from the deep.
+                            </p>
+                            <p class="story-line">
+                                “Exam passed. Field clearance granted. Your first lander is waiting above
+                                the lunar regolith. Keep your samples, drill, and jetpack ready.”
+                            </p>
+                            <details class="quick-controls">
+                                <summary>Controls and expedition rules</summary>
+                                <p>
+                                    Move with <kbd>A</kbd>/<kbd>D</kbd> or arrows. Jump with <kbd>W</kbd>
+                                    or <kbd>↑</kbd>; hold either in mid-air to jetpack upward. Hold
+                                    <kbd>E</kbd> or <kbd>Space</kbd> to drill forward; hold <kbd>S</kbd>
+                                    plus drill to cut down. On desktop, hold the pointer on an adjacent tile
+                                    to aim. Survey markers use <kbd>F</kbd> or the touch SCAN button.
+                                </p>
+                                <p>
+                                    Return to the lander after collecting the required samples. Hold jump
+                                    while airborne to fly; jetpack fuel refills on solid ground. Oxygen is
+                                    precious; the drill cools when idle. Gas vents are marked before you
+                                    open them. Pause with <kbd>Esc</kbd>; restart a site with <kbd>R</kbd>.
+                                </p>
+                            </details>
+                            <div class="panel-actions">
+                                <button id="begin-project" class="action-button" type="button" disabled>
+                                    Calibrating rover…
+                                </button>
+                            </div>
+                            <p id="welcome-save-note" class="status-line"></p>
+                        </div>
+                    </section>
+
+                    <section class="screen-panel" id="mission-board" role="dialog"
+                        aria-modal="true" aria-labelledby="board-title" hidden>
+                        <div class="panel-card">
+                            <p class="panel-kicker">Third-year research project</p>
+                            <h2 id="board-title">Choose a field site</h2>
+                            <p class="panel-lede">
+                                Each expedition adds evidence to your capstone. Complete a site to
+                                unlock the next one; replay any site already cleared.
+                            </p>
+                            <div class="mission-list" id="mission-list"></div>
+                            <div class="upgrade-heading">
+                                <h3>Rover workshop</h3>
+                                <span id="credit-count">0 research credits</span>
+                            </div>
+                            <div class="upgrade-list" id="upgrade-list"></div>
+                            <p id="save-state"></p>
+                            <div class="panel-actions">
+                                <button id="back-to-welcome" class="action-button secondary" type="button">
+                                    Project briefing
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="screen-panel" id="tutorial-panel" role="dialog"
+                        aria-modal="true" aria-labelledby="tutorial-title" hidden>
+                        <div class="panel-card">
+                            <p class="panel-kicker" id="tutorial-site">Field safety · 01</p>
+                            <h2 id="tutorial-title">A quick drill briefing</h2>
+                            <p class="panel-lede" id="tutorial-lede"></p>
+                            <ol class="tutorial-list">
+                                <li><span class="step-index">1</span><span>Open the sealed surface tile, then follow the tunnel. The left column of the upper shaft stays open for your return.</span></li>
+                                <li><span class="step-index">2</span><span>Collect glowing mineral seams. A sample is recorded once, when its tile is fully drilled away.</span></li>
+                                <li><span class="step-index">3</span><span>Scan the blue research beacon for optional data. Save jetpack fuel and oxygen for the return.</span></li>
+                                <li><span class="step-index">4</span><span>Let the drill cool between hard tiles. If oxygen runs out, the site stays unlocked and you can retry.</span></li>
+                            </ol>
+                            <p class="quick-controls">
+                                Touch: use the controls beneath the map, including SCAN near the beacon.
+                                Pointer: hold on a nearby tile to mine it.
+                            </p>
+                            <div class="panel-actions">
+                                <button id="start-tutorial-mission" class="action-button" type="button">Start fieldwork</button>
+                                <button id="skip-tutorial" class="action-button secondary" type="button">Skip briefing</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="screen-panel" id="report-panel" role="dialog"
+                        aria-modal="true" aria-labelledby="report-title" hidden>
+                        <div class="panel-card">
+                            <p class="panel-kicker" id="report-kicker">Mission report</p>
+                            <div class="report-grade" id="report-grade" aria-label="Research grade">—</div>
+                            <h2 id="report-title">Field report</h2>
+                            <p id="report-summary"></p>
+                            <div class="report-breakdown" id="report-breakdown"></div>
+                            <p class="report-note" id="report-note"></p>
+                            <div class="panel-actions">
+                                <button id="retry-mission" class="action-button secondary" type="button">Retry site</button>
+                                <button id="report-to-board" class="action-button" type="button">Research board</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="screen-panel" id="pause-panel" role="dialog"
+                        aria-modal="true" aria-labelledby="pause-title" hidden>
+                        <div class="panel-card">
+                            <p class="panel-kicker">Mission paused</p>
+                            <h2 id="pause-title">Take a breath, researcher.</h2>
+                            <p class="panel-lede" id="pause-summary"></p>
+                            <div class="panel-actions">
+                                <button id="resume-mission" class="action-button" type="button">Resume fieldwork</button>
+                                <button id="restart-mission" class="action-button secondary" type="button">Restart site</button>
+                                <button id="abort-mission" class="quiet-button" type="button">Return to board</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
+            <div class="touch-controls" id="touch-controls" aria-label="Touch controls">
+                <button class="touch-button" type="button" data-action="left" aria-label="Move left" aria-pressed="false">◀</button>
+                <button class="touch-button" type="button" data-action="right" aria-label="Move right" aria-pressed="false">▶</button>
+                <button class="touch-button" type="button" data-action="jump" aria-label="Jump and jetpack boost" aria-pressed="false">JUMP/FLY</button>
+                <button class="touch-button" type="button" data-action="down" aria-label="Aim drill down" aria-pressed="false">DOWN</button>
+                <button class="touch-button" type="button" data-action="drill" aria-label="Drill" aria-pressed="false">DRILL</button>
+                <button class="touch-button" type="button" data-action="survey" aria-label="Scan survey beacon" aria-pressed="false">SCAN</button>
+            </div>
+
+            <p class="control-note">
+                Keyboard: <kbd>A</kbd>/<kbd>D</kbd> move · <kbd>W</kbd> jump / hold to jetpack · hold <kbd>E</kbd>/<kbd>Space</kbd> drill ·
+                <kbd>S</kbd> + drill down · <kbd>F</kbd> / touch SCAN survey · <kbd>Esc</kbd> pause
+            </p>
+            <p class="status-line" id="run-status">The exam is complete. Your capstone fieldwork is ready.</p>
+            <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+        </main>
+    </div>
+
+    <script>
+        'use strict';
+
+        const VIEW_WIDTH = 960;
+        const VIEW_HEIGHT = 600;
+        const TILE_SIZE = 32;
+        const MAP_COLUMNS = 42;
+        const MAP_ROWS = 23;
+        const WORLD_WIDTH = MAP_COLUMNS * TILE_SIZE;
+        const WORLD_HEIGHT = MAP_ROWS * TILE_SIZE;
+        const PLAYER_WIDTH = 20;
+        const PLAYER_HEIGHT = 25;
+        const HALF_PLAYER_WIDTH = PLAYER_WIDTH / 2;
+        const HALF_PLAYER_HEIGHT = PLAYER_HEIGHT / 2;
+        const SURFACE_ROW = 5;
+        const BASE_X = 3.5 * TILE_SIZE;
+        const BASE_Y = SURFACE_ROW * TILE_SIZE - HALF_PLAYER_HEIGHT - 1;
+        const WALK_SPEED = 158;
+        const JUMP_SPEED = 248;
+        const JETPACK_MAX_FUEL = 100;
+        const JETPACK_THRUST = 900;
+        const JETPACK_MAX_UPWARD_SPEED = 250;
+        const JETPACK_FUEL_DRAIN = 28;
+        const JETPACK_FUEL_RECHARGE = 38;
+        const GRAVITY = 590;
+        const TERMINAL_SPEED = 300;
+        const SAVE_KEY = 'third-year-deep-space-profile-v1';
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const CELL = {
+            EMPTY: 0,
+            REGOLITH: 1,
+            ICE: 2,
+            ORE: 3,
+            BEDROCK: 4,
+            UNSTABLE: 5,
+            VENT: 6,
+            CRYSTAL: 7
+        };
+
+        const MATERIAL = {
+            [CELL.REGOLITH]: { label: 'regolith', hardness: .38, color: 0x80654e },
+            [CELL.ICE]: { label: 'ice rock', hardness: .82, color: 0x426c80 },
+            [CELL.ORE]: { label: 'mineral seam', hardness: .58, color: 0x8c6537 },
+            [CELL.BEDROCK]: { label: 'bedrock', hardness: Infinity, color: 0x26323b },
+            [CELL.UNSTABLE]: { label: 'loose shelf', hardness: .52, color: 0x665b53 },
+            [CELL.VENT]: { label: 'sealed gas vent', hardness: .48, color: 0x654a3e },
+            [CELL.CRYSTAL]: { label: 'charged crystal', hardness: .76, color: 0x685c93 }
+        };
+
+        const MISSIONS = [
+            {
+                id: 'lunar-regolith',
+                name: 'Lunar Regolith',
+                biome: 'The Moon · Mare Tranquillitatis',
+                lesson: 'Learn the drill, collect two mineral samples, and scan the old lunar beacon.',
+                objective: 'Collect 2 mineral samples and return to the lander.',
+                sampleGoal: 2,
+                oxygen: 180,
+                deposits: [
+                    { x: 17, y: 14, type: CELL.ORE },
+                    { x: 10, y: 16, type: CELL.CRYSTAL },
+                    { x: 26, y: 19, type: CELL.ORE }
+                ],
+                vents: [],
+                survey: { x: 12, y: 14, label: 'Apollo-era field marker' },
+                gate: CELL.REGOLITH
+            },
+            {
+                id: 'europa-ice',
+                name: 'Europa Ice Shelf',
+                biome: 'Jupiter system · Europa',
+                lesson: 'Hard ice takes patience. Find three samples and watch for a pressurized gas seam.',
+                objective: 'Collect 3 mineral samples and return to the lander.',
+                sampleGoal: 3,
+                oxygen: 178,
+                deposits: [
+                    { x: 17, y: 14, type: CELL.CRYSTAL },
+                    { x: 10, y: 16, type: CELL.ORE },
+                    { x: 26, y: 19, type: CELL.CRYSTAL },
+                    { x: 32, y: 18, type: CELL.ORE }
+                ],
+                vents: [{ x: 8, y: 14 }, { x: 28, y: 17 }],
+                survey: { x: 29, y: 17, label: 'Subsurface brine trace' },
+                gate: CELL.ICE
+            },
+            {
+                id: 'asteroid-core',
+                name: 'Asteroid Core',
+                biome: 'Belt survey · Asteroid 16 Psyche',
+                lesson: 'The deepest site combines dense rock, charged crystals, and narrow return tunnels.',
+                objective: 'Collect 4 mineral samples and return to the lander.',
+                sampleGoal: 4,
+                oxygen: 174,
+                deposits: [
+                    { x: 17, y: 14, type: CELL.CRYSTAL },
+                    { x: 10, y: 16, type: CELL.ORE },
+                    { x: 26, y: 19, type: CELL.CRYSTAL },
+                    { x: 32, y: 18, type: CELL.ORE },
+                    { x: 38, y: 19, type: CELL.CRYSTAL }
+                ],
+                vents: [{ x: 8, y: 14 }, { x: 28, y: 17 }, { x: 35, y: 19 }],
+                survey: { x: 34, y: 19, label: 'Core composition scan' },
+                gate: CELL.UNSTABLE
+            }
+        ];
+
+        const UPGRADE_DATA = [
+            {
+                id: 'drill',
+                title: 'Efficient drill',
+                description: 'Breaks hard terrain faster.',
+                baseCost: 34
+            },
+            {
+                id: 'tank',
+                title: 'Oxygen reserve',
+                description: 'Adds 28 oxygen units per level.',
+                baseCost: 32
+            },
+            {
+                id: 'cooler',
+                title: 'Radiator fins',
+                description: 'Cools the drill faster.',
+                baseCost: 30
+            }
+        ];
+
+        const GRADE_RANK = { D: 1, C: 2, B: 3, A: 4, S: 5 };
+        const emptyProfile = () => ({
+            version: 1,
+            unlockedMission: 0,
+            completed: [],
+            credits: 0,
+            upgrades: { drill: 0, tank: 0, cooler: 0 },
+            bestGrades: {},
+            tutorialSeen: false
+        });
+
+        const ui = {
+            app: document.getElementById('game-app'),
+            missionId: document.getElementById('mission-id'),
+            missionName: document.getElementById('mission-name'),
+            objective: document.getElementById('mission-objective'),
+            sampleCount: document.getElementById('sample-count'),
+            oxygenMeter: document.getElementById('oxygen-meter'),
+            oxygenFill: document.getElementById('oxygen-fill'),
+            oxygenValue: document.getElementById('oxygen-value'),
+            heatMeter: document.getElementById('heat-meter'),
+            heatFill: document.getElementById('heat-fill'),
+            heatValue: document.getElementById('heat-value'),
+            jetpackMeter: document.getElementById('jetpack-meter'),
+            jetpackFill: document.getElementById('jetpack-fill'),
+            jetpackValue: document.getElementById('jetpack-value'),
+            statusStrip: document.getElementById('status-strip'),
+            runStatus: document.getElementById('run-status'),
+            liveStatus: document.getElementById('live-status'),
+            panels: [
+                document.getElementById('welcome-panel'),
+                document.getElementById('mission-board'),
+                document.getElementById('tutorial-panel'),
+                document.getElementById('report-panel'),
+                document.getElementById('pause-panel')
+            ],
+            welcome: document.getElementById('welcome-panel'),
+            board: document.getElementById('mission-board'),
+            tutorial: document.getElementById('tutorial-panel'),
+            report: document.getElementById('report-panel'),
+            pause: document.getElementById('pause-panel'),
+            missionList: document.getElementById('mission-list'),
+            upgradeList: document.getElementById('upgrade-list'),
+            creditCount: document.getElementById('credit-count'),
+            saveState: document.getElementById('save-state'),
+            welcomeSaveNote: document.getElementById('welcome-save-note'),
+            tutorialSite: document.getElementById('tutorial-site'),
+            tutorialLede: document.getElementById('tutorial-lede'),
+            reportKicker: document.getElementById('report-kicker'),
+            reportGrade: document.getElementById('report-grade'),
+            reportTitle: document.getElementById('report-title'),
+            reportSummary: document.getElementById('report-summary'),
+            reportBreakdown: document.getElementById('report-breakdown'),
+            reportNote: document.getElementById('report-note'),
+            retryButton: document.getElementById('retry-mission'),
+            boardButton: document.getElementById('report-to-board'),
+            pauseSummary: document.getElementById('pause-summary'),
+            pauseButton: document.getElementById('pause-button'),
+            soundToggle: document.getElementById('sound-toggle'),
+            touchControls: document.getElementById('touch-controls'),
+            touchButtons: Array.from(document.querySelectorAll('[data-action]'))
+        };
+
+        let profile = emptyProfile();
+        let storageAvailable = true;
+        let soundEnabled = false;
+        let audioContext = null;
+        let sceneRef = null;
+        let terrainGraphics = null;
+        let starGraphics = null;
+        let effectGraphics = null;
+        let playerGraphics = null;
+        let playerAnchor = null;
+        let keyboard = null;
+        let terrain = null;
+        let player = null;
+        let currentMissionIndex = 0;
+        let gameMode = 'menu';
+        let oxygen = 0;
+        let oxygenMaximum = 0;
+        let drillHeat = 0;
+        let jetpackFuel = JETPACK_MAX_FUEL;
+        let jetpackActive = false;
+        let spaceDrillPressed = false;
+        let overheatTimer = 0;
+        let overheatCount = 0;
+        let sampleCount = 0;
+        let surveyComplete = false;
+        let hasLeftLanding = false;
+        let missionElapsed = 0;
+        let missionHudTimer = 0;
+        let miningCell = null;
+        let miningProgress = 0;
+        let gasClouds = [];
+        let particles = [];
+        let floatingLabels = [];
+        let pointerDrilling = false;
+        let pointerAim = null;
+        let touchJumpQueued = false;
+        let touchState = {
+            left: false,
+            right: false,
+            jump: false,
+            down: false,
+            drill: false
+        };
+        let lastDrillMessage = '';
+        let statusHoldUntil = 0;
+
+        function clamp(value, minimum, maximum) {
+            return Math.max(minimum, Math.min(maximum, value));
+        }
+
+        function distance(x1, y1, x2, y2) {
+            return Math.hypot(x2 - x1, y2 - y1);
+        }
+
+        function setStatus(message, kind = 'neutral', shouldAnnounce = false) {
+            ui.statusStrip.textContent = message;
+            ui.statusStrip.dataset.kind = kind;
+            ui.runStatus.textContent = message;
+
+            if (shouldAnnounce) {
+                statusHoldUntil = performance.now() + 2200;
+                announce(message);
+            }
+        }
+
+        function announce(message) {
+            ui.liveStatus.textContent = '';
+            window.requestAnimationFrame(() => {
+                ui.liveStatus.textContent = message;
+            });
+        }
+
+        function setGameMode(mode) {
+            gameMode = mode;
+            ui.app.dataset.state = mode;
+            ui.pauseButton.disabled = mode !== 'playing';
+
+            if (mode !== 'playing') {
+                pointerDrilling = false;
+                spaceDrillPressed = false;
+                jetpackActive = false;
+                touchJumpQueued = false;
+                touchState = {
+                    left: false,
+                    right: false,
+                    jump: false,
+                    down: false,
+                    drill: false
+                };
+                ui.touchButtons.forEach(button => {
+                    button.setAttribute('aria-pressed', 'false');
+                });
+            }
+        }
+
+        function showPanel(panel) {
+            ui.panels.forEach(candidate => {
+                candidate.hidden = candidate !== panel;
+            });
+
+            const firstButton = panel.querySelector('button:not(:disabled)');
+
+            if (firstButton) {
+                firstButton.focus();
+            }
+        }
+
+        function hidePanels() {
+            ui.panels.forEach(panel => {
+                panel.hidden = true;
+            });
+        }
+
+        function normalizeProfile(candidate) {
+            if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+                throw new Error('Saved field profile is not an object.');
+            }
+
+            const validCompleted = Array.isArray(candidate.completed)
+                ? candidate.completed.filter(index =>
+                    Number.isInteger(index) && index >= 0 && index < MISSIONS.length
+                )
+                : [];
+            const sourceUpgrades = candidate.upgrades || {};
+            const bestGrades = {};
+
+            if (candidate.bestGrades && typeof candidate.bestGrades === 'object') {
+                for (const mission of MISSIONS) {
+                    const grade = candidate.bestGrades[mission.id];
+
+                    if (Object.hasOwn(GRADE_RANK, grade)) {
+                        bestGrades[mission.id] = grade;
+                    }
+                }
+            }
+
+            return {
+                version: 1,
+                unlockedMission: clamp(
+                    Number.isInteger(candidate.unlockedMission) ? candidate.unlockedMission : 0,
+                    0,
+                    MISSIONS.length - 1
+                ),
+                completed: [...new Set(validCompleted)],
+                credits: Number.isSafeInteger(candidate.credits) && candidate.credits >= 0
+                    ? candidate.credits
+                    : 0,
+                upgrades: {
+                    drill: clamp(Number(sourceUpgrades.drill) || 0, 0, 2),
+                    tank: clamp(Number(sourceUpgrades.tank) || 0, 0, 2),
+                    cooler: clamp(Number(sourceUpgrades.cooler) || 0, 0, 2)
+                },
+                bestGrades,
+                tutorialSeen: candidate.tutorialSeen === true
+            };
+        }
+
+        function loadProfile() {
+            try {
+                const saved = window.localStorage.getItem(SAVE_KEY);
+
+                if (saved === null) {
+                    return emptyProfile();
+                }
+
+                return normalizeProfile(JSON.parse(saved));
+            } catch (error) {
+                storageAvailable = false;
+                console.warn('Field profile could not be loaded; starting a session-only project.', error);
+                return emptyProfile();
+            }
+        }
+
+        function saveProfile() {
+            try {
+                window.localStorage.setItem(SAVE_KEY, JSON.stringify(profile));
+                storageAvailable = true;
+                updateStorageNote();
+                return true;
+            } catch (error) {
+                storageAvailable = false;
+                console.warn('Field profile could not be saved; continuing in this session.', error);
+                updateStorageNote();
+                return false;
+            }
+        }
+
+        function updateStorageNote() {
+            const message = storageAvailable
+                ? 'Research progress saves on this device.'
+                : 'Storage unavailable: your expedition is playable, but progress lasts only for this session.';
+
+            ui.saveState.textContent = message;
+            ui.welcomeSaveNote.textContent = storageAvailable
+                ? 'Research records save on this device.'
+                : 'Local storage is unavailable; your project will continue in this session.';
+        }
+
+        function createMissionMap(missionIndex) {
+            const mission = MISSIONS[missionIndex];
+            const map = Array.from({ length: MAP_ROWS }, (_, y) =>
+                Array.from({ length: MAP_COLUMNS }, (_, x) => {
+                    if (y < SURFACE_ROW) {
+                        return CELL.EMPTY;
+                    }
+
+                    if (x === 0 || x === MAP_COLUMNS - 1 || y === MAP_ROWS - 1) {
+                        return CELL.BEDROCK;
+                    }
+
+                    const depth = y - SURFACE_ROW;
+                    let type = CELL.REGOLITH;
+
+                    if (missionIndex === 0 && depth >= 7) {
+                        type = CELL.UNSTABLE;
+                    } else if (missionIndex === 1 && depth >= 3) {
+                        type = CELL.ICE;
+                    } else if (missionIndex === 2) {
+                        type = depth < 2 ? CELL.REGOLITH : CELL.ICE;
+                    }
+
+                    if ((x * 13 + y * 7 + missionIndex * 11) % 31 === 0 &&
+                        type !== CELL.BEDROCK) {
+                        type = missionIndex === 0 ? CELL.REGOLITH : CELL.ICE;
+                    }
+
+                    return type;
+                })
+            );
+
+            function carve(left, top, right, bottom) {
+                for (let y = top; y <= bottom; y++) {
+                    for (let x = left; x <= right; x++) {
+                        if (y < MAP_ROWS - 1 && x > 0 && x < MAP_COLUMNS - 1) {
+                            map[y][x] = CELL.EMPTY;
+                        }
+                    }
+                }
+            }
+
+            carve(2, 2, 5, 4);
+            carve(3, 6, 4, 14);
+            carve(3, 13, 16, 15);
+            carve(14, 15, 15, 18);
+            carve(12, 18, 25, 20);
+
+            if (missionIndex >= 1) {
+                carve(24, 16, 31, 19);
+            }
+
+            if (missionIndex >= 2) {
+                carve(30, 18, 37, 20);
+            }
+
+            map[9][4] = mission.gate;
+
+            for (const deposit of mission.deposits) {
+                map[deposit.y][deposit.x] = deposit.type;
+            }
+
+            for (const vent of mission.vents) {
+                map[vent.y][vent.x] = CELL.VENT;
+            }
+
+            return map;
+        }
+
+        function readCell(column, row) {
+            if (!terrain || column < 0 || column >= MAP_COLUMNS || row < 0 || row >= MAP_ROWS) {
+                return CELL.BEDROCK;
+            }
+
+            return terrain[row][column];
+        }
+
+        function solidAtPixel(x, y) {
+            return readCell(
+                Math.floor(x / TILE_SIZE),
+                Math.floor(y / TILE_SIZE)
+            ) !== CELL.EMPTY;
+        }
+
+        function buildMissionBoard() {
+            ui.missionList.replaceChildren();
+
+            MISSIONS.forEach((mission, index) => {
+                const unlocked = index <= profile.unlockedMission;
+                const complete = profile.completed.includes(index);
+                const bestGrade = profile.bestGrades[mission.id];
+                const button = document.createElement('button');
+                const number = document.createElement('span');
+                const copy = document.createElement('span');
+                const title = document.createElement('span');
+                const subtitle = document.createElement('span');
+                const state = document.createElement('span');
+
+                button.className = 'mission-button';
+                button.type = 'button';
+                button.dataset.mission = String(index);
+                button.disabled = !unlocked;
+                button.setAttribute(
+                    'aria-label',
+                    unlocked
+                        ? `Start mission ${index + 1}: ${mission.name}${complete ? `, best grade ${bestGrade || 'complete'}` : ''}`
+                        : `Mission ${index + 1}: ${mission.name}, locked`
+                );
+
+                number.className = 'mission-number';
+                number.textContent = String(index + 1).padStart(2, '0');
+                copy.className = 'mission-copy';
+                title.className = 'mission-title';
+                title.textContent = mission.name;
+                subtitle.className = 'mission-subtitle';
+                subtitle.textContent = `${mission.biome} · ${mission.sampleGoal} samples`;
+                copy.append(title, subtitle);
+                state.className = 'mission-state';
+                state.textContent = !unlocked
+                    ? 'LOCKED'
+                    : complete
+                        ? `CLEARED · ${bestGrade || '—'}`
+                        : 'AVAILABLE';
+                button.append(number, copy, state);
+                ui.missionList.append(button);
+            });
+
+            buildUpgradeShop();
+            updateStorageNote();
+        }
+
+        function buildUpgradeShop() {
+            ui.upgradeList.replaceChildren();
+            ui.creditCount.textContent = `${profile.credits} research credits`;
+
+            for (const upgrade of UPGRADE_DATA) {
+                const level = profile.upgrades[upgrade.id];
+                const cost = upgrade.baseCost * (level + 1);
+                const button = document.createElement('button');
+                const title = document.createElement('strong');
+                const description = document.createElement('span');
+                const costLabel = document.createElement('span');
+
+                button.type = 'button';
+                button.className = 'upgrade-button';
+                button.dataset.upgrade = upgrade.id;
+                button.disabled = level >= 2 || profile.credits < cost;
+                title.textContent = `${upgrade.title} · ${level}/2`;
+                description.textContent = upgrade.description;
+                costLabel.className = 'upgrade-cost';
+                costLabel.textContent = level >= 2 ? 'MAX LEVEL' : `${cost} credits`;
+                button.append(title, description, costLabel);
+                ui.upgradeList.append(button);
+            }
+        }
+
+        function buyUpgrade(id) {
+            const upgrade = UPGRADE_DATA.find(candidate => candidate.id === id);
+
+            if (!upgrade) {
+                return;
+            }
+
+            const level = profile.upgrades[id];
+            const cost = upgrade.baseCost * (level + 1);
+
+            if (level >= 2 || profile.credits < cost) {
+                return;
+            }
+
+            profile.credits -= cost;
+            profile.upgrades[id] = level + 1;
+            saveProfile();
+            buildUpgradeShop();
+            announce(`${upgrade.title} upgraded to level ${level + 1}.`);
+        }
+
+        function updateMissionHud(force = false) {
+            if (!player) {
+                return;
+            }
+
+            const mission = MISSIONS[currentMissionIndex];
+            const currentTime = performance.now();
+
+            if (!force && currentTime - missionHudTimer < 120) {
+                return;
+            }
+
+            missionHudTimer = currentTime;
+            const oxygenPercent = oxygenMaximum > 0
+                ? Math.round(100 * clamp(oxygen / oxygenMaximum, 0, 1))
+                : 100;
+            const heatPercent = Math.round(clamp(drillHeat, 0, 100));
+            const jetpackPercent = Math.round(clamp(jetpackFuel, 0, JETPACK_MAX_FUEL));
+            const returnDistance = distance(player.x, player.y, BASE_X, BASE_Y);
+            const estimate = (returnDistance / WALK_SPEED * .85 + 7) * .75;
+
+            ui.missionId.textContent = `YEAR 3 · SITE ${currentMissionIndex + 1} / ${MISSIONS.length}`;
+            ui.missionName.textContent = mission.name;
+            ui.sampleCount.textContent = `SAMPLES ${sampleCount} / ${mission.sampleGoal}`;
+            ui.objective.textContent = sampleCount >= mission.sampleGoal
+                ? 'Research samples secured · Return to the lander at the surface.'
+                : `${mission.objective} Optional scan: ${surveyComplete ? 'complete' : 'F / SCAN near beacon'}.`;
+            ui.oxygenFill.style.width = `${oxygenPercent}%`;
+            ui.oxygenValue.textContent = `${oxygenPercent}%`;
+            ui.oxygenMeter.setAttribute('aria-valuenow', String(oxygenPercent));
+            ui.heatFill.style.width = `${heatPercent}%`;
+            ui.heatValue.textContent = `${heatPercent}%`;
+            ui.heatMeter.setAttribute('aria-valuenow', String(heatPercent));
+            ui.jetpackFill.style.width = `${jetpackPercent}%`;
+            ui.jetpackValue.textContent = `${jetpackPercent}%`;
+            ui.jetpackMeter.setAttribute('aria-valuenow', String(jetpackPercent));
+
+            if (currentTime < statusHoldUntil) {
+                return;
+            }
+
+            if (oxygenPercent <= 22) {
+                ui.app.dataset.warning = 'oxygen';
+                setStatus('LOW OXYGEN · Turn back toward the lander now.', 'danger');
+            } else if (drillHeat >= 82 || overheatTimer > 0) {
+                ui.app.dataset.warning = 'heat';
+                setStatus(overheatTimer > 0
+                    ? 'DRILL OVERHEATED · Let the radiator cool before drilling again.'
+                    : 'DRILL HOT · Pause between hard tiles to cool the bit.', 'warning');
+            } else if (sampleCount >= mission.sampleGoal) {
+                delete ui.app.dataset.warning;
+                setStatus(`OBJECTIVE COMPLETE · Lander ${Math.round(returnDistance)} m away.`, 'success');
+            } else if (oxygen < estimate * 2.4) {
+                ui.app.dataset.warning = 'oxygen';
+                setStatus('RETURN MARGIN SHRINKING · Follow the open tunnel back to the lander.', 'warning');
+            } else {
+                delete ui.app.dataset.warning;
+                setStatus(
+                    `Depth ${Math.max(0, Math.floor(player.y / TILE_SIZE) - SURFACE_ROW)} m · ` +
+                    `Lander ${Math.round(returnDistance)} m away.`,
+                    'neutral'
+                );
+            }
+        }
+
+        function updateCurrentObjective() {
+            updateMissionHud(true);
+        }
+
+        function setPanelFocus(panel) {
+            const button = panel.querySelector('button:not(:disabled)');
+
+            if (button) {
+                button.focus();
+            }
+        }
+
+        function updateMeterWarnings() {
+            if (oxygen <= 0) {
+                finishMission(false, 'Oxygen exhausted. The recovery tether brought you safely back; your research can be attempted again.');
+            }
+        }
+
+        function missionStartPosition() {
+            return {
+                x: BASE_X,
+                y: BASE_Y,
+                vx: 0,
+                vy: 0,
+                facing: 1,
+                grounded: true
+            };
+        }
+
+        function launchMission(index) {
+            if (!sceneRef || index < 0 || index >= MISSIONS.length ||
+                index > profile.unlockedMission) {
+                return;
+            }
+
+            currentMissionIndex = index;
+            terrain = createMissionMap(index);
+            player = missionStartPosition();
+            sampleCount = 0;
+            surveyComplete = false;
+            hasLeftLanding = false;
+            missionElapsed = 0;
+            missionHudTimer = 0;
+            miningCell = null;
+            miningProgress = 0;
+            statusHoldUntil = 0;
+            drillHeat = 0;
+            overheatTimer = 0;
+            overheatCount = 0;
+            jetpackFuel = JETPACK_MAX_FUEL;
+            jetpackActive = false;
+            spaceDrillPressed = false;
+            gasClouds = [];
+            particles = [];
+            floatingLabels = [];
+            oxygenMaximum = MISSIONS[index].oxygen + profile.upgrades.tank * 28;
+            oxygen = oxygenMaximum;
+            pointerDrilling = false;
+            pointerAim = null;
+            lastDrillMessage = '';
+            resetWorldObjects(index);
+            setGameMode('playing');
+            hidePanels();
+            updateCurrentObjective();
+            setStatus(
+                `${MISSIONS[index].name} · ${MISSIONS[index].lesson}`,
+                'neutral',
+                true
+            );
+            announce(`Mission ${index + 1} started. ${MISSIONS[index].objective}`);
+        }
+
+        function openProjectBoard() {
+            setGameMode('menu');
+            buildMissionBoard();
+            showPanel(ui.board);
+            ui.pauseButton.disabled = true;
+        }
+
+        function beginProject() {
+            buildMissionBoard();
+            setGameMode('menu');
+            showPanel(ui.board);
+        }
+
+        function prepareMission(index) {
+            if (index < 0 || index > profile.unlockedMission) {
+                return;
+            }
+
+            currentMissionIndex = index;
+            const mission = MISSIONS[index];
+            ui.tutorialSite.textContent = `FIELD SAFETY · ${String(index + 1).padStart(2, '0')} · ${mission.biome}`;
+            ui.tutorialLede.textContent = mission.lesson;
+
+            if (index === 0 && !profile.tutorialSeen) {
+                showPanel(ui.tutorial);
+                setGameMode('menu');
+            } else {
+                launchMission(index);
+            }
+        }
+
+        function startTutorialMission() {
+            profile.tutorialSeen = true;
+            saveProfile();
+            launchMission(currentMissionIndex);
+        }
+
+        function pauseMission() {
+            if (gameMode !== 'playing') {
+                return;
+            }
+
+            setGameMode('paused');
+            ui.pauseSummary.textContent =
+                `${sampleCount} of ${MISSIONS[currentMissionIndex].sampleGoal} samples secured · ` +
+                `${Math.round(oxygen)} oxygen remaining. Your terrain and samples are safe while paused.`;
+            showPanel(ui.pause);
+            announce('Mission paused.');
+        }
+
+        function resumeMission() {
+            if (gameMode !== 'paused') {
+                return;
+            }
+
+            hidePanels();
+            setGameMode('playing');
+            ui.pauseButton.focus();
+            announce('Mission resumed.');
+        }
+
+        function retryMission() {
+            launchMission(currentMissionIndex);
+        }
+
+        function returnToBoard() {
+            setGameMode('menu');
+            buildMissionBoard();
+            showPanel(ui.board);
+            setStatus('Expedition safely recalled. Completed research remains saved.', 'neutral', true);
+        }
+
+        function scoreMission() {
+            const mission = MISSIONS[currentMissionIndex];
+            const objectivePoints = sampleCount >= mission.sampleGoal ? 35 : 0;
+            const samplePoints = Math.min(25, 10 + sampleCount * 5);
+            const surveyPoints = surveyComplete ? 20 : 0;
+            const oxygenPoints = Math.round(15 * clamp(oxygen / oxygenMaximum, 0, 1));
+            const heatPoints = overheatCount === 0 ? 10 : 4;
+            const total = objectivePoints + samplePoints + surveyPoints + oxygenPoints + heatPoints;
+            const grade = total >= 92 ? 'S'
+                : total >= 82 ? 'A'
+                    : total >= 70 ? 'B'
+                        : total >= 58 ? 'C' : 'D';
+
+            return {
+                total,
+                grade,
+                rows: [
+                    ['Primary sample objective', objectivePoints, '35'],
+                    ['Mineral analysis', samplePoints, '25'],
+                    ['Optional beacon survey', surveyPoints, '20'],
+                    ['Oxygen reserve on return', oxygenPoints, '15'],
+                    ['Drill temperature management', heatPoints, '10']
+                ]
+            };
+        }
+
+        function appendReportRow(label, points, maximum) {
+            const row = document.createElement('div');
+            const name = document.createElement('span');
+            const score = document.createElement('strong');
+
+            row.className = 'report-row';
+            name.textContent = label;
+            score.textContent = `${points} / ${maximum}`;
+            row.append(name, score);
+            ui.reportBreakdown.append(row);
+        }
+
+        function finishMission(success, reason = '') {
+            if (gameMode !== 'playing') {
+                return;
+            }
+
+            setGameMode('report');
+            ui.reportBreakdown.replaceChildren();
+            ui.retryButton.hidden = false;
+            ui.boardButton.textContent = 'Research board';
+            ui.reportGrade.textContent = success ? '—' : '!';
+            ui.reportGrade.style.color = success ? 'var(--gold)' : 'var(--danger)';
+            ui.reportKicker.textContent = success ? 'FIELD REPORT · DATA SECURED' : 'RECOVERY REPORT';
+
+            if (!success) {
+                ui.reportTitle.textContent = 'Expedition recovered';
+                ui.reportSummary.textContent = reason;
+                ui.reportNote.textContent =
+                    `${sampleCount} samples were lost with the rover, but your completed sites and upgrades remain safe.`;
+                appendReportRow('Research objective', 0, MISSIONS[currentMissionIndex].sampleGoal);
+                appendReportRow('Emergency recovery', 1, 1);
+                ui.retryButton.textContent = 'Retry site';
+                showPanel(ui.report);
+                announce(`Expedition failed. ${reason}`);
+                return;
+            }
+
+            const mission = MISSIONS[currentMissionIndex];
+            const report = scoreMission();
+            const firstCompletion = !profile.completed.includes(currentMissionIndex);
+            const creditReward = firstCompletion ? 36 + Math.floor(report.total / 4) : 0;
+            const oldGrade = profile.bestGrades[mission.id];
+
+            if (firstCompletion) {
+                profile.completed.push(currentMissionIndex);
+                profile.credits += creditReward;
+                profile.unlockedMission = Math.max(
+                    profile.unlockedMission,
+                    Math.min(currentMissionIndex + 1, MISSIONS.length - 1)
+                );
+            }
+
+            if (!oldGrade || GRADE_RANK[report.grade] > GRADE_RANK[oldGrade]) {
+                profile.bestGrades[mission.id] = report.grade;
+            }
+
+            const persisted = saveProfile();
+            ui.reportGrade.textContent = report.grade;
+            ui.reportTitle.textContent = currentMissionIndex === MISSIONS.length - 1
+                ? 'Capstone defended.'
+                : 'Samples secured. Site complete.';
+            ui.reportSummary.textContent = currentMissionIndex === MISSIONS.length - 1
+                ? `Your third-year research is complete. Evidence from ${MISSIONS.length} worlds supports a new model of subsurface mineral formation.`
+                : `${mission.name} adds evidence to your capstone. You returned with ${sampleCount} samples and ${Math.round(oxygen)} oxygen remaining.`;
+            ui.reportNote.textContent = firstCompletion
+                ? `First successful survey · +${creditReward} research credits${persisted ? '' : ' · session-only record'}`
+                : `Site replay · best grade ${profile.bestGrades[mission.id]} · no duplicate completion credits`;
+
+            for (const [label, points, maximum] of report.rows) {
+                appendReportRow(label, points, maximum);
+            }
+
+            ui.retryButton.textContent = 'Replay site';
+            ui.boardButton.textContent = currentMissionIndex === MISSIONS.length - 1
+                ? 'Review capstone'
+                : 'Continue research';
+            ui.retryButton.hidden = false;
+            buildMissionBoard();
+            showPanel(ui.report);
+            announce(
+                `Mission complete. Research grade ${report.grade}, ${report.total} points.`
+            );
+            playTone(640, .18, 'triangle');
+        }
+
+        function surveyBeacon() {
+            if (!player || gameMode !== 'playing' || surveyComplete) {
+                return;
+            }
+
+            const beacon = MISSIONS[currentMissionIndex].survey;
+            const beaconX = (beacon.x + .5) * TILE_SIZE;
+            const beaconY = (beacon.y + .5) * TILE_SIZE;
+
+            if (distance(player.x, player.y, beaconX, beaconY) > 58) {
+                setStatus('Survey beacon is out of range. Move closer and press F or SCAN.', 'warning', true);
+                return;
+            }
+
+            surveyComplete = true;
+            oxygen = Math.max(0, oxygen - 1.5);
+            emitParticles(beaconX, beaconY, 0x72e7ec, 14);
+            setStatus(`${beacon.label} recorded as optional research data.`, 'success', true);
+            announce(`Survey complete: ${beacon.label}.`);
+            playTone(520, .12, 'sine');
+            updateMissionHud(true);
+        }
+
+        function emitParticles(x, y, color, count = 8) {
+            if (reducedMotion) {
+                return;
+            }
+
+            for (let index = 0; index < count; index++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 28 + Math.random() * 85;
+                const life = .25 + Math.random() * .38;
+
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 24,
+                    life,
+                    maxLife: life,
+                    radius: 1.5 + Math.random() * 2.4,
+                    color
+                });
+            }
+
+            if (particles.length > 150) {
+                particles.splice(0, particles.length - 150);
+            }
+        }
+
+        function updateParticles(delta) {
+            for (let index = particles.length - 1; index >= 0; index--) {
+                const particle = particles[index];
+                particle.x += particle.vx * delta;
+                particle.y += particle.vy * delta;
+                particle.vx *= Math.exp(-2.2 * delta);
+                particle.vy += 45 * delta;
+                particle.life -= delta;
+
+                if (particle.life <= 0) {
+                    particles.splice(index, 1);
+                }
+            }
+
+            for (let index = floatingLabels.length - 1; index >= 0; index--) {
+                const label = floatingLabels[index];
+                label.life -= delta;
+                label.object.y -= 20 * delta;
+                label.object.setAlpha(clamp(label.life / label.maxLife, 0, 1));
+
+                if (label.life <= 0) {
+                    label.object.destroy();
+                    floatingLabels.splice(index, 1);
+                }
+            }
+        }
+
+        function addFloatingLabel(text, x, y, color = '#f2c879') {
+            if (!sceneRef) {
+                return;
+            }
+
+            const object = sceneRef.add.text(x, y, text, {
+                fontFamily: 'system-ui',
+                fontSize: '13px',
+                fontStyle: 'bold',
+                color,
+                stroke: '#081522',
+                strokeThickness: 4
+            })
+                .setOrigin(.5)
+                .setDepth(8);
+
+            floatingLabels.push({
+                object,
+                life: 1.1,
+                maxLife: 1.1
+            });
+        }
+
+        function playTone(frequency, duration = .08, type = 'sine') {
+            if (!soundEnabled || !audioContext || audioContext.state !== 'running') {
+                return;
+            }
+
+            const now = audioContext.currentTime;
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(frequency, now);
+            gain.gain.setValueAtTime(.0001, now);
+            gain.gain.exponentialRampToValueAtTime(.035, now + .012);
+            gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start(now);
+            oscillator.stop(now + duration + .01);
+        }
+
+        function tileAtDrillTarget() {
+            if (!player || !sceneRef) {
+                return null;
+            }
+
+            let column;
+            let row;
+
+            if (pointerDrilling && pointerAim) {
+                column = Math.floor(pointerAim.x / TILE_SIZE);
+                row = Math.floor(pointerAim.y / TILE_SIZE);
+            } else if (touchState.down || keyboard.down.isDown || keyboard.downArrow.isDown) {
+                column = Math.floor(player.x / TILE_SIZE);
+                row = Math.floor((player.y + HALF_PLAYER_HEIGHT + 4) / TILE_SIZE);
+            } else {
+                column = Math.floor(player.x / TILE_SIZE) + player.facing;
+                row = Math.floor(player.y / TILE_SIZE);
+            }
+
+            if (column < 0 || column >= MAP_COLUMNS || row < 0 || row >= MAP_ROWS) {
+                return null;
+            }
+
+            const centerX = (column + .5) * TILE_SIZE;
+            const centerY = (row + .5) * TILE_SIZE;
+
+            if (distance(player.x, player.y, centerX, centerY) > TILE_SIZE * 1.72) {
+                return null;
+            }
+
+            return {
+                column,
+                row,
+                type: readCell(column, row)
+            };
+        }
+
+        function mineCell(column, row) {
+            const type = readCell(column, row);
+
+            if (type === CELL.EMPTY || type === CELL.BEDROCK) {
+                return false;
+            }
+
+            terrain[row][column] = CELL.EMPTY;
+            const x = (column + .5) * TILE_SIZE;
+            const y = (row + .5) * TILE_SIZE;
+            const material = MATERIAL[type];
+
+            emitParticles(x, y, type === CELL.CRYSTAL ? 0xbba7ff : 0xf2c879, 10);
+            playTone(type === CELL.CRYSTAL ? 720 : 360, .06, 'triangle');
+
+            if (type === CELL.ORE || type === CELL.CRYSTAL) {
+                sampleCount++;
+                const label = type === CELL.CRYSTAL ? '+1 CRYSTAL' : '+1 MINERAL';
+                addFloatingLabel(label, x, y, type === CELL.CRYSTAL ? '#c8b7ff' : '#f2c879');
+                setStatus(
+                    `${material.label} collected · ${sampleCount}/${MISSIONS[currentMissionIndex].sampleGoal} required samples.`,
+                    'success',
+                    true
+                );
+                announce(`${material.label} sample collected. ${sampleCount} total.`);
+            } else if (type === CELL.VENT) {
+                gasClouds.push({
+                    x,
+                    y,
+                    radius: TILE_SIZE * 2.7,
+                    life: 6,
+                    maxLife: 6
+                });
+                addFloatingLabel('GAS VENT · MOVE CLEAR', x, y, '#ffb27b');
+                setStatus('Pressure vent opened. Move out of the amber gas cloud until it clears.', 'warning', true);
+                announce('Gas vent opened. Clear the amber cloud.');
+                playTone(145, .2, 'sawtooth');
+            } else if (type === CELL.UNSTABLE) {
+                addFloatingLabel('LOOSE SHELF', x, y, '#edcba7');
+                setStatus('Loose shelf cleared. The marked shelf is safe once removed.', 'warning');
+            } else {
+                addFloatingLabel(`DRILLED ${material.label.toUpperCase()}`, x, y, '#b8d5dc');
+            }
+
+            miningCell = null;
+            miningProgress = 0;
+            lastDrillMessage = '';
+            updateMissionHud(true);
+            return true;
+        }
+
+        function updateMining(delta, drilling) {
+            const radiatorBonus = profile.upgrades.cooler * 7;
+            const coolingRate = 14 + radiatorBonus;
+
+            if (!drilling || overheatTimer > 0) {
+                drillHeat = Math.max(0, drillHeat - coolingRate * delta);
+                overheatTimer = Math.max(0, overheatTimer - delta);
+
+                if (!drilling) {
+                    miningCell = null;
+                    miningProgress = 0;
+                }
+
+                return;
+            }
+
+            const target = drilling ? tileAtDrillTarget() : null;
+
+            if (!target || target.type === CELL.EMPTY) {
+                drillHeat = Math.max(0, drillHeat - coolingRate * delta);
+                miningCell = null;
+                miningProgress = 0;
+                return;
+            }
+
+            if (target.type === CELL.BEDROCK) {
+                const message = 'BEDROCK · This boundary cannot be drilled.';
+
+                if (message !== lastDrillMessage) {
+                    setStatus(message, 'warning');
+                    lastDrillMessage = message;
+                }
+
+                drillHeat = Math.max(0, drillHeat - coolingRate * delta);
+                miningCell = null;
+                miningProgress = 0;
+                return;
+            }
+
+            if (!miningCell ||
+                miningCell.column !== target.column ||
+                miningCell.row !== target.row) {
+                miningCell = {
+                    column: target.column,
+                    row: target.row,
+                    type: target.type
+                };
+                miningProgress = 0;
+            }
+
+            lastDrillMessage = '';
+
+            if (drillHeat >= 100) {
+                return;
+            }
+
+            const material = MATERIAL[target.type];
+            const drillEfficiency = 1 + profile.upgrades.drill * .2;
+            const digDuration = material.hardness / drillEfficiency;
+            const heatRate = (24 + material.hardness * 15) *
+                (1 - profile.upgrades.cooler * .08);
+
+            miningProgress += delta;
+            drillHeat = Math.min(100, drillHeat + heatRate * delta);
+
+            if (drillHeat >= 100) {
+                overheatTimer = 1.75;
+                overheatCount++;
+                setStatus('DRILL OVERHEATED · Release the control and wait for the radiator.', 'danger', true);
+                announce('Drill overheated. Release and let it cool.');
+                playTone(120, .16, 'sawtooth');
+                return;
+            }
+
+            if (miningProgress >= digDuration) {
+                mineCell(target.column, target.row);
+            }
+        }
+
+        function resolveHorizontalMovement() {
+            const leftEdge = player.x - HALF_PLAYER_WIDTH + 1;
+            const rightEdge = player.x + HALF_PLAYER_WIDTH - 1;
+            const topEdge = player.y - HALF_PLAYER_HEIGHT + 2;
+            const bottomEdge = player.y + HALF_PLAYER_HEIGHT - 2;
+            const rowTop = Math.floor(topEdge / TILE_SIZE);
+            const rowBottom = Math.floor(bottomEdge / TILE_SIZE);
+
+            if (player.vx > 0) {
+                const column = Math.floor(rightEdge / TILE_SIZE);
+
+                if (solidAtPixel(rightEdge, topEdge) || solidAtPixel(rightEdge, bottomEdge)) {
+                    player.x = column * TILE_SIZE - HALF_PLAYER_WIDTH - .1;
+                    player.vx = 0;
+                }
+            } else if (player.vx < 0) {
+                const column = Math.floor(leftEdge / TILE_SIZE);
+
+                if (solidAtPixel(leftEdge, topEdge) || solidAtPixel(leftEdge, bottomEdge)) {
+                    player.x = (column + 1) * TILE_SIZE + HALF_PLAYER_WIDTH + .1;
+                    player.vx = 0;
+                }
+            }
+
+            player.x = clamp(
+                player.x,
+                HALF_PLAYER_WIDTH + 1,
+                WORLD_WIDTH - HALF_PLAYER_WIDTH - 1
+            );
+            return { rowTop, rowBottom };
+        }
+
+        function resolveVerticalMovement() {
+            const leftEdge = player.x - HALF_PLAYER_WIDTH + 2;
+            const rightEdge = player.x + HALF_PLAYER_WIDTH - 2;
+            const topEdge = player.y - HALF_PLAYER_HEIGHT;
+            const bottomEdge = player.y + HALF_PLAYER_HEIGHT;
+
+            player.grounded = false;
+
+            if (player.vy >= 0) {
+                const row = Math.floor((bottomEdge + 1) / TILE_SIZE);
+                const leftColumn = Math.floor(leftEdge / TILE_SIZE);
+                const rightColumn = Math.floor(rightEdge / TILE_SIZE);
+
+                for (const column of [leftColumn, rightColumn]) {
+                    if (readCell(column, row) !== CELL.EMPTY) {
+                        player.y = row * TILE_SIZE - HALF_PLAYER_HEIGHT - .1;
+                        player.vy = 0;
+                        player.grounded = true;
+                        return;
+                    }
+                }
+            } else {
+                const row = Math.floor((topEdge - 1) / TILE_SIZE);
+                const leftColumn = Math.floor(leftEdge / TILE_SIZE);
+                const rightColumn = Math.floor(rightEdge / TILE_SIZE);
+
+                for (const column of [leftColumn, rightColumn]) {
+                    if (readCell(column, row) !== CELL.EMPTY) {
+                        player.y = (row + 1) * TILE_SIZE + HALF_PLAYER_HEIGHT + .1;
+                        player.vy = 0;
+                        return;
+                    }
+                }
+            }
+        }
+
+        function updatePlayer(delta) {
+            const moveLeft = keyboard.left.isDown || keyboard.leftArrow.isDown || touchState.left;
+            const moveRight = keyboard.right.isDown || keyboard.rightArrow.isDown || touchState.right;
+            const axis = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            const jumpHeld = keyboard.jump.isDown || keyboard.jumpArrow.isDown || touchState.jump;
+            const jumpPressed =
+                Phaser.Input.Keyboard.JustDown(keyboard.jump) ||
+                Phaser.Input.Keyboard.JustDown(keyboard.jumpArrow) ||
+                touchJumpQueued;
+            const drillPressed =
+                spaceDrillPressed ||
+                keyboard.drillAlt.isDown ||
+                touchState.drill ||
+                pointerDrilling;
+            const wasGrounded = player.grounded;
+
+            touchJumpQueued = false;
+            jetpackActive = false;
+
+            if (axis !== 0) {
+                player.facing = Math.sign(axis);
+                player.vx = axis * WALK_SPEED;
+            } else {
+                player.vx *= Math.exp(-9 * delta);
+
+                if (Math.abs(player.vx) < 3) {
+                    player.vx = 0;
+                }
+            }
+
+            if (jumpPressed && player.grounded) {
+                player.vy = -JUMP_SPEED;
+                player.grounded = false;
+                oxygen = Math.max(0, oxygen - .1);
+                playTone(250, .05);
+            }
+
+            if (wasGrounded) {
+                jetpackFuel = Math.min(
+                    JETPACK_MAX_FUEL,
+                    jetpackFuel + JETPACK_FUEL_RECHARGE * delta
+                );
+            } else if (jumpHeld && jetpackFuel > 0) {
+                const ceilingY = player.y - HALF_PLAYER_HEIGHT - 1;
+                const hasClearance =
+                    !solidAtPixel(player.x - HALF_PLAYER_WIDTH + 2, ceilingY) &&
+                    !solidAtPixel(player.x + HALF_PLAYER_WIDTH - 2, ceilingY);
+
+                if (hasClearance) {
+                    jetpackActive = true;
+                    player.vy = Math.max(
+                        -JETPACK_MAX_UPWARD_SPEED,
+                        player.vy - JETPACK_THRUST * delta
+                    );
+                    jetpackFuel = Math.max(0, jetpackFuel - JETPACK_FUEL_DRAIN * delta);
+                }
+            }
+
+            player.vy = Math.min(TERMINAL_SPEED, player.vy + GRAVITY * delta);
+            player.x += player.vx * delta;
+            resolveHorizontalMovement();
+            player.y += player.vy * delta;
+            resolveVerticalMovement();
+
+            if (player.y < HALF_PLAYER_HEIGHT) {
+                player.y = HALF_PLAYER_HEIGHT;
+                player.vy = Math.max(0, player.vy);
+            }
+
+            if (pointerDrilling && pointerAim) {
+                const relativeX = pointerAim.x - player.x;
+
+                if (Math.abs(relativeX) > 4) {
+                    player.facing = Math.sign(relativeX);
+                }
+            }
+
+            updateMining(delta, drillPressed);
+            playerAnchor.setPosition(player.x, player.y);
+        }
+
+        function updateGasClouds(delta) {
+            for (let index = gasClouds.length - 1; index >= 0; index--) {
+                gasClouds[index].life -= delta;
+
+                if (gasClouds[index].life <= 0) {
+                    gasClouds.splice(index, 1);
+                }
+            }
+        }
+
+        function playerInGas() {
+            return gasClouds.some(cloud =>
+                distance(player.x, player.y, cloud.x, cloud.y) < cloud.radius
+            );
+        }
+
+        function nearLander() {
+            return distance(player.x, player.y, BASE_X, BASE_Y) < 54 &&
+                player.y < (SURFACE_ROW + 1.2) * TILE_SIZE;
+        }
+
+        function updateMission(delta) {
+            if (gameMode !== 'playing' || !player) {
+                return;
+            }
+
+            missionElapsed += delta;
+            updatePlayer(delta);
+            updateGasClouds(delta);
+            updateParticles(delta);
+
+            const moving = Math.abs(player.vx) > 20 || Math.abs(player.vy) > 30;
+            const drilling = Boolean(miningCell && gameMode === 'playing');
+            let oxygenDrain = .62 + (moving ? .16 : 0) + (drilling ? .2 : 0);
+
+            if (playerInGas()) {
+                oxygenDrain += 2.4;
+            }
+
+            oxygen = Math.max(0, oxygen - oxygenDrain * delta);
+
+            if (distance(player.x, player.y, BASE_X, BASE_Y) > 88) {
+                hasLeftLanding = true;
+            }
+
+            const mission = MISSIONS[currentMissionIndex];
+
+            if (sampleCount >= mission.sampleGoal && hasLeftLanding && nearLander()) {
+                finishMission(true);
+                return;
+            }
+
+            updateMeterWarnings();
+            updateMissionHud();
+        }
+
+        function drawTile(graphics, type, column, row, missionIndex) {
+            const x = column * TILE_SIZE;
+            const y = row * TILE_SIZE;
+            const inset = 1;
+            let baseColor = MATERIAL[type]?.color || 0x36434b;
+
+            if (type === CELL.REGOLITH && missionIndex === 0) {
+                baseColor = 0x80634d;
+            } else if (type === CELL.ICE && missionIndex === 1) {
+                baseColor = 0x3e7188;
+            } else if (type === CELL.ICE && missionIndex === 2) {
+                baseColor = 0x56527d;
+            }
+
+            graphics.fillStyle(baseColor, 1);
+            graphics.fillRect(x + inset, y + inset, TILE_SIZE - 2, TILE_SIZE - 2);
+            graphics.lineStyle(1, 0x0b1720, .55);
+            graphics.strokeRect(x + .5, y + .5, TILE_SIZE - 1, TILE_SIZE - 1);
+
+            if (type === CELL.REGOLITH) {
+                graphics.fillStyle(0xc39568, .44);
+                graphics.fillCircle(x + 7 + (column * 5 % 15), y + 9 + (row * 3 % 12), 1.4);
+                graphics.fillStyle(0x392d29, .45);
+                graphics.fillCircle(x + 23 - (row * 2 % 9), y + 22 - (column * 3 % 8), 1.8);
+            } else if (type === CELL.ICE) {
+                graphics.lineStyle(2, 0x9fe5eb, .44);
+                graphics.beginPath();
+                graphics.moveTo(x + 5, y + 7);
+                graphics.lineTo(x + 14, y + 14);
+                graphics.lineTo(x + 10, y + 26);
+                graphics.strokePath();
+                graphics.lineStyle(1, 0xd1f3f1, .32);
+                graphics.lineBetween(x + 14, y + 14, x + 26, y + 9);
+            } else if (type === CELL.ORE) {
+                graphics.fillStyle(0x301f1d, .7);
+                graphics.fillCircle(x + 16, y + 16, 11);
+                graphics.fillStyle(0xf1c778, .96);
+                graphics.fillTriangle(x + 7, y + 18, x + 15, y + 7, x + 19, y + 22);
+                graphics.fillStyle(0xffe6a3, .92);
+                graphics.fillTriangle(x + 16, y + 11, x + 25, y + 14, x + 19, y + 25);
+            } else if (type === CELL.BEDROCK) {
+                graphics.lineStyle(3, 0x50606a, .72);
+                graphics.lineBetween(x + 3, y + 26, x + 13, y + 4);
+                graphics.lineBetween(x + 18, y + 29, x + 29, y + 7);
+            } else if (type === CELL.UNSTABLE) {
+                graphics.lineStyle(2, 0xc3a88d, .65);
+                graphics.lineBetween(x + 4, y + 8, x + 15, y + 15);
+                graphics.lineBetween(x + 15, y + 15, x + 11, y + 27);
+                graphics.lineBetween(x + 15, y + 15, x + 27, y + 10);
+                graphics.fillStyle(0xe4c598, .7);
+                graphics.fillCircle(x + 24, y + 24, 2);
+            } else if (type === CELL.VENT) {
+                graphics.fillStyle(0x201e27, .8);
+                graphics.fillRoundedRect(x + 4, y + 5, 24, 22, 6);
+                graphics.lineStyle(2, 0xffae72, .9);
+                graphics.strokeRoundedRect(x + 4, y + 5, 24, 22, 6);
+                graphics.lineBetween(x + 9, y + 16, x + 23, y + 16);
+                graphics.fillStyle(0xffc97e, .95);
+                graphics.fillCircle(x + 16, y + 16, 3);
+            } else if (type === CELL.CRYSTAL) {
+                graphics.fillStyle(0x2a2447, .85);
+                graphics.fillCircle(x + 16, y + 16, 12);
+                graphics.fillStyle(0xb9a7ff, .95);
+                graphics.fillTriangle(x + 16, y + 4, x + 25, y + 17, x + 17, y + 27);
+                graphics.fillStyle(0xe0d5ff, .96);
+                graphics.fillTriangle(x + 16, y + 4, x + 17, y + 27, x + 8, y + 18);
+            }
+        }
+
+        function drawLander(graphics) {
+            const x = BASE_X;
+            const groundY = SURFACE_ROW * TILE_SIZE;
+
+            graphics.fillStyle(0x1c3947, .38);
+            graphics.fillEllipse(x, groundY - 5, 86, 13);
+            graphics.fillStyle(0x263f4c, 1);
+            graphics.fillRoundedRect(x - 25, groundY - 45, 50, 23, 5);
+            graphics.fillStyle(0x72d9dc, .88);
+            graphics.fillRect(x - 14, groundY - 38, 28, 8);
+            graphics.fillStyle(0xb9e8e4, .9);
+            graphics.fillTriangle(x - 14, groundY - 45, x + 12, groundY - 45, x, groundY - 57);
+            graphics.lineStyle(3, 0x879ba3, .9);
+            graphics.lineBetween(x - 18, groundY - 22, x - 25, groundY - 8);
+            graphics.lineBetween(x + 18, groundY - 22, x + 25, groundY - 8);
+            graphics.lineStyle(3, 0xf2c879, .8);
+            graphics.lineBetween(x - 29, groundY - 8, x - 21, groundY - 8);
+            graphics.lineBetween(x + 21, groundY - 8, x + 29, groundY - 8);
+            graphics.fillStyle(0x66e4e6, .9);
+            graphics.fillCircle(x, groundY - 13, 3);
+        }
+
+        function drawSurveyMarker(graphics, time) {
+            if (!terrain || surveyComplete) {
+                return;
+            }
+
+            const beacon = MISSIONS[currentMissionIndex].survey;
+            const x = (beacon.x + .5) * TILE_SIZE;
+            const y = (beacon.y + .5) * TILE_SIZE;
+            const pulse = reducedMotion ? 0 : (Math.sin(time / 330) + 1) / 2;
+
+            graphics.lineStyle(2, 0x66e4e6, .65 + pulse * .3);
+            graphics.strokeCircle(x, y, 13 + pulse * 4);
+            graphics.fillStyle(0x66e4e6, .88);
+            graphics.fillTriangle(x, y - 9, x + 7, y + 4, x - 7, y + 4);
+            graphics.fillStyle(0x102430, 1);
+            graphics.fillCircle(x, y + 1, 2);
+        }
+
+        function drawPlayer(graphics) {
+            if (!player) {
+                return;
+            }
+
+            const x = player.x;
+            const y = player.y;
+            const facingOffset = player.facing * 10;
+
+            if (jetpackActive) {
+                graphics.fillStyle(0x67d9ff, .9);
+                graphics.fillTriangle(x - 7, y + 8, x - 2, y + 8, x - 5, y + 18);
+                graphics.fillTriangle(x + 2, y + 8, x + 7, y + 8, x + 5, y + 18);
+            }
+
+            graphics.fillStyle(0x02070c, .45);
+            graphics.fillEllipse(x, y + 13, 26, 7);
+            graphics.fillStyle(0xc2d6d5, 1);
+            graphics.fillRoundedRect(x - 9, y - 8, 18, 19, 5);
+            graphics.fillStyle(0x455b67, 1);
+            graphics.fillRoundedRect(x - 11, y - 3, 5, 13, 2);
+            graphics.fillStyle(0xede7d7, 1);
+            graphics.fillCircle(x, y - 12, 8);
+            graphics.fillStyle(0x49bdce, 1);
+            graphics.fillRoundedRect(x + player.facing * 1 - 5, y - 15, 11, 6, 3);
+            graphics.fillStyle(0xf2c879, 1);
+            graphics.fillCircle(x + facingOffset, y + 2, 3);
+            graphics.lineStyle(3, drillHeat > 82 ? 0xff806f : 0xf2c879, .95);
+            graphics.lineBetween(x + player.facing * 7, y + 1, x + player.facing * 17, y + 2);
+            graphics.lineStyle(2, 0x9bb7ba, .9);
+            graphics.lineBetween(x + 2, y - 19, x + 7, y - 26);
+            graphics.fillStyle(0x66e4e6, 1);
+            graphics.fillCircle(x + 7, y - 27, 2);
+
+            if (overheatTimer > 0 && !reducedMotion) {
+                graphics.lineStyle(2, 0xff806f, .8);
+                graphics.strokeCircle(x, y, 19 + Math.sin(performance.now() / 100) * 2);
+            }
+        }
+
+        function drawGasClouds(graphics, time) {
+            for (const cloud of gasClouds) {
+                const alpha = .12 + .12 * (cloud.life / cloud.maxLife);
+                const pulse = reducedMotion ? 0 : (Math.sin(time / 240) + 1) * 4;
+
+                graphics.fillStyle(0xe29b70, alpha);
+                graphics.fillCircle(cloud.x, cloud.y, cloud.radius + pulse);
+                graphics.lineStyle(2, 0xffbd83, alpha + .1);
+                graphics.strokeCircle(cloud.x, cloud.y, cloud.radius * .64 + pulse);
+                graphics.fillStyle(0xf3bf91, alpha + .1);
+                graphics.fillCircle(cloud.x - 20, cloud.y - 12, 8);
+                graphics.fillCircle(cloud.x + 27, cloud.y + 18, 6);
+            }
+        }
+
+        function drawMiningIndicator(graphics) {
+            if (!miningCell || miningCell.type === CELL.EMPTY || miningCell.type === CELL.BEDROCK) {
+                return;
+            }
+
+            const x = (miningCell.column + .5) * TILE_SIZE;
+            const y = (miningCell.row + .5) * TILE_SIZE;
+            const material = MATERIAL[miningCell.type];
+            const digDuration = material.hardness / (1 + profile.upgrades.drill * .2);
+            const fraction = clamp(miningProgress / digDuration, 0, 1);
+
+            graphics.lineStyle(2, 0xf2c879, .9);
+            graphics.strokeRect(
+                miningCell.column * TILE_SIZE + 3,
+                miningCell.row * TILE_SIZE + 3,
+                TILE_SIZE - 6,
+                TILE_SIZE - 6
+            );
+            graphics.lineStyle(3, 0x66e4e6, .95);
+            graphics.beginPath();
+
+            const startAngle = -Math.PI / 2;
+            const steps = Math.max(2, Math.ceil(24 * fraction));
+
+            graphics.moveTo(
+                x + Math.cos(startAngle) * 18,
+                y + Math.sin(startAngle) * 18
+            );
+
+            for (let step = 1; step <= steps; step++) {
+                const angle = startAngle + Math.PI * 2 * fraction * step / steps;
+                graphics.lineTo(
+                    x + Math.cos(angle) * 18,
+                    y + Math.sin(angle) * 18
+                );
+            }
+
+            graphics.strokePath();
+        }
+
+        function drawWorld(time) {
+            if (!sceneRef || !terrainGraphics || !effectGraphics || !playerGraphics) {
+                return;
+            }
+
+            terrainGraphics.clear();
+            effectGraphics.clear();
+            playerGraphics.clear();
+
+            if (!terrain) {
+                return;
+            }
+
+            const view = sceneRef.cameras.main.worldView;
+            const left = clamp(Math.floor(view.x / TILE_SIZE) - 1, 0, MAP_COLUMNS - 1);
+            const right = clamp(Math.ceil((view.x + view.width) / TILE_SIZE) + 1, 0, MAP_COLUMNS - 1);
+            const top = clamp(Math.floor(view.y / TILE_SIZE) - 1, 0, MAP_ROWS - 1);
+            const bottom = clamp(Math.ceil((view.y + view.height) / TILE_SIZE) + 1, 0, MAP_ROWS - 1);
+
+            for (let row = top; row <= bottom; row++) {
+                for (let column = left; column <= right; column++) {
+                    const type = terrain[row][column];
+
+                    if (type !== CELL.EMPTY) {
+                        drawTile(terrainGraphics, type, column, row, currentMissionIndex);
+                    }
+                }
+            }
+
+            drawLander(terrainGraphics);
+            drawSurveyMarker(terrainGraphics, time);
+            drawGasClouds(effectGraphics, time);
+
+            for (const particle of particles) {
+                effectGraphics.fillStyle(particle.color, particle.life / particle.maxLife);
+                effectGraphics.fillCircle(particle.x, particle.y, particle.radius);
+            }
+
+            drawMiningIndicator(effectGraphics);
+            drawPlayer(playerGraphics);
+
+            if (playerAnchor && player) {
+                playerAnchor.setPosition(player.x, player.y);
+            }
+        }
+
+        function updateAudioButton() {
+            ui.soundToggle.textContent = soundEnabled ? 'Sound: On' : 'Sound: Off';
+            ui.soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+        }
+
+        function toggleSound() {
+            if (soundEnabled) {
+                soundEnabled = false;
+                updateAudioButton();
+                return;
+            }
+
+            try {
+                if (!window.AudioContext) {
+                    throw new Error('Web Audio API is not supported.');
+                }
+
+                if (!audioContext) {
+                    audioContext = new window.AudioContext();
+                }
+
+                audioContext.resume().then(() => {
+                    if (audioContext.state !== 'running') {
+                        throw new Error('Audio context did not start.');
+                    }
+
+                    soundEnabled = true;
+                    updateAudioButton();
+                    playTone(520, .08);
+                }).catch(error => {
+                    soundEnabled = false;
+                    ui.soundToggle.textContent = 'Sound unavailable';
+                    ui.soundToggle.setAttribute('aria-pressed', 'false');
+                    console.warn('Audio could not be enabled.', error);
+                });
+            } catch (error) {
+                soundEnabled = false;
+                ui.soundToggle.textContent = 'Sound unavailable';
+                ui.soundToggle.setAttribute('aria-pressed', 'false');
+                console.warn('Audio could not be enabled.', error);
+            }
+        }
+
+        function setTouchAction(action, pressed) {
+            if (action === 'survey') {
+                if (pressed) {
+                    surveyBeacon();
+                }
+            } else if (action === 'jump') {
+                touchState.jump = pressed;
+
+                if (pressed) {
+                    touchJumpQueued = true;
+                }
+            } else {
+                touchState[action] = pressed;
+            }
+
+            const button = ui.touchButtons.find(candidate => candidate.dataset.action === action);
+
+            if (button) {
+                button.setAttribute('aria-pressed', String(pressed));
+            }
+        }
+
+        function registerTouchControls() {
+            for (const button of ui.touchButtons) {
+                const action = button.dataset.action;
+
+                button.addEventListener('pointerdown', event => {
+                    event.preventDefault();
+                    button.setPointerCapture(event.pointerId);
+                    setTouchAction(action, true);
+                });
+
+                const release = event => {
+                    event.preventDefault();
+                    setTouchAction(action, false);
+                };
+
+                button.addEventListener('pointerup', release);
+                button.addEventListener('pointercancel', release);
+                button.addEventListener('lostpointercapture', release);
+                button.addEventListener('contextmenu', event => event.preventDefault());
+            }
+        }
+
+        function bindInterface() {
+            document.getElementById('begin-project').addEventListener('click', beginProject);
+            document.getElementById('back-to-welcome').addEventListener('click', () => {
+                setGameMode('menu');
+                showPanel(ui.welcome);
+            });
+
+            ui.missionList.addEventListener('click', event => {
+                const button = event.target.closest('[data-mission]');
+
+                if (!button || button.disabled) {
+                    return;
+                }
+
+                prepareMission(Number(button.dataset.mission));
+            });
+
+            ui.upgradeList.addEventListener('click', event => {
+                const button = event.target.closest('[data-upgrade]');
+
+                if (button && !button.disabled) {
+                    buyUpgrade(button.dataset.upgrade);
+                }
+            });
+
+            document.getElementById('start-tutorial-mission')
+                .addEventListener('click', startTutorialMission);
+            document.getElementById('skip-tutorial')
+                .addEventListener('click', startTutorialMission);
+            ui.retryButton.addEventListener('click', retryMission);
+            ui.boardButton.addEventListener('click', openProjectBoard);
+            ui.pauseButton.addEventListener('click', pauseMission);
+            document.getElementById('resume-mission').addEventListener('click', resumeMission);
+            document.getElementById('restart-mission').addEventListener('click', retryMission);
+            document.getElementById('abort-mission').addEventListener('click', returnToBoard);
+            ui.soundToggle.addEventListener('click', toggleSound);
+            registerTouchControls();
+        }
+
+        function resetWorldObjects(index) {
+            if (!sceneRef) {
+                return;
+            }
+
+            const camera = sceneRef.cameras.main;
+            camera.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+            camera.stopFollow();
+
+            if (playerAnchor) {
+                playerAnchor.destroy();
+            }
+
+            playerAnchor = sceneRef.add.zone(player.x, player.y, 2, 2);
+            playerAnchor.setVisible(false);
+            camera.startFollow(playerAnchor, true, .12, .12);
+            camera.centerOn(player.x, player.y);
+            sceneRef.game.canvas.setAttribute(
+                'aria-label',
+                `Third-year excavation mission: ${MISSIONS[index].name}. Use keyboard or touch controls to move and drill.`
+            );
+            sceneRef.game.canvas.setAttribute('tabindex', '0');
+            sceneRef.game.canvas.setAttribute('role', 'img');
+        }
+
+        function handleWorldPointerDown(pointer) {
+            if (gameMode !== 'playing') {
+                return;
+            }
+
+            pointerAim = sceneRef.cameras.main.getWorldPoint(pointer.x, pointer.y);
+            pointerDrilling = true;
+        }
+
+        function handleWorldPointerMove(pointer) {
+            if (!pointerDrilling || gameMode !== 'playing') {
+                return;
+            }
+
+            pointerAim = sceneRef.cameras.main.getWorldPoint(pointer.x, pointer.y);
+        }
+
+        function handleWorldPointerUp() {
+            pointerDrilling = false;
+            pointerAim = null;
+        }
+
+        function createStarfield() {
+            starGraphics.clear();
+            let seed = 9371;
+
+            function random() {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            }
+
+            for (let index = 0; index < 220; index++) {
+                const x = random() * WORLD_WIDTH;
+                const y = random() * WORLD_HEIGHT;
+                const radius = random() > .96 ? 1.8 : .9;
+                const alpha = .2 + random() * .5;
+
+                starGraphics.fillStyle(index % 7 === 0 ? 0x83dbe2 : 0xd7e9ed, alpha);
+                starGraphics.fillCircle(x, y, radius);
+            }
+        }
+
+        function createGame() {
+            const game = new Phaser.Game({
+                type: Phaser.AUTO,
+                parent: 'game-container',
+                width: VIEW_WIDTH,
+                height: VIEW_HEIGHT,
+                backgroundColor: '#081522',
+                scale: {
+                    mode: Phaser.Scale.FIT,
+                    autoCenter: Phaser.Scale.CENTER_BOTH,
+                    width: VIEW_WIDTH,
+                    height: VIEW_HEIGHT
+                },
+                render: {
+                    antialias: true,
+                    pixelArt: false
+                },
+                scene: {
+                    create() {
+                        sceneRef = this;
+                        starGraphics = this.add.graphics().setDepth(0);
+                        terrainGraphics = this.add.graphics().setDepth(1);
+                        effectGraphics = this.add.graphics().setDepth(3);
+                        playerGraphics = this.add.graphics().setDepth(6);
+                        createStarfield();
+
+                        keyboard = this.input.keyboard.addKeys({
+                            left: 'A',
+                            right: 'D',
+                            leftArrow: 'LEFT',
+                            rightArrow: 'RIGHT',
+                            jump: 'W',
+                            jumpArrow: 'UP',
+                            drillAlt: 'E',
+                            down: 'S',
+                            downArrow: 'DOWN',
+                            survey: 'F'
+                        });
+                        this.input.keyboard.on('keydown-ESC', pauseMission);
+                        this.input.keyboard.on('keydown-R', () => {
+                            if (gameMode === 'playing' || gameMode === 'paused') {
+                                retryMission();
+                            }
+                        });
+                        this.input.on('pointerdown', handleWorldPointerDown);
+                        this.input.on('pointermove', handleWorldPointerMove);
+                        this.input.on('pointerup', handleWorldPointerUp);
+                        this.input.on('pointerupoutside', handleWorldPointerUp);
+
+                        document.getElementById('begin-project').disabled = false;
+                        document.getElementById('begin-project').textContent = 'Open field assignments';
+                        ui.app.dataset.state = 'menu';
+                    },
+
+                    update(time, delta) {
+                        const frameDelta = Math.min(.05, delta / 1000);
+
+                        if (gameMode === 'playing') {
+                            if (Phaser.Input.Keyboard.JustDown(keyboard.survey)) {
+                                surveyBeacon();
+                            }
+
+                            updateMission(frameDelta);
+                        } else {
+                            updateParticles(frameDelta);
+                        }
+
+                        drawWorld(time);
+                    }
+                }
+            });
+
+            return game;
+        }
+
+        window.addEventListener('keydown', event => {
+            if (event.code === 'Space' && gameMode === 'playing') {
+                spaceDrillPressed = true;
+                event.preventDefault();
+            }
+
+            if (gameMode === 'playing' &&
+                ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
+                event.preventDefault();
+            }
+        }, { passive: false });
+
+        window.addEventListener('keyup', event => {
+            if (event.code === 'Space') {
+                spaceDrillPressed = false;
+            }
+        });
+        window.addEventListener('blur', () => {
+            spaceDrillPressed = false;
+        });
+
+        bindInterface();
+        profile = loadProfile();
+        updateStorageNote();
+        createGame();
+    </script>
+</body>
+
+</html>
