@@ -127,7 +127,26 @@
         }
         function draw(time) {
             dynamicG.clear(); const l = LEVELS[levelIndex];
-            for (const [x, y, r] of l.holes) { dynamicG.lineStyle(5, 0x9868fc, .18); for (let k = 3; k >= 1; k--) { dynamicG.strokeCircle(x, y, r + 8 + k * 9); } dynamicG.fillStyle(0x7940b6, .35); dynamicG.fillCircle(x, y, r + 9); dynamicG.fillStyle(0x0b0615); dynamicG.fillCircle(x, y, r); dynamicG.lineStyle(4, 0xcda1ff); dynamicG.strokeCircle(x, y, r + 2); dynamicG.fillStyle(0x000000); dynamicG.fillCircle(x, y, r - 5); }
+            for (const [x, y, r] of l.holes) {
+                dynamicG.fillStyle(0x7940b6, .35);
+                dynamicG.fillCircle(x, y, r + 9);
+                for (let distance = RING_EXTRA; distance >= 0; distance -= 2) {
+                    const alpha = .16 * Math.exp(-distance / 14);
+                    dynamicG.lineStyle(2, 0x9868fc, alpha);
+                    dynamicG.strokeCircle(x, y, r + 3 + distance);
+                }
+                const pulse = (time % 2400) / 2400;
+                const pulseRadius = r + 10 + pulse * (RING_EXTRA - 10);
+                const pulseAlpha = .55 * Math.sin(Math.PI * pulse) * Math.exp(-pulse * 2.5);
+                dynamicG.lineStyle(2, 0xcda1ff, pulseAlpha);
+                dynamicG.strokeCircle(x, y, pulseRadius);
+                dynamicG.fillStyle(0x0b0615);
+                dynamicG.fillCircle(x, y, r);
+                dynamicG.lineStyle(4, 0xcda1ff);
+                dynamicG.strokeCircle(x, y, r + 2);
+                dynamicG.fillStyle(0x000000);
+                dynamicG.fillCircle(x, y, r - 5);
+            }
             if (dragging && !won && !lost) { const dx = ball.x - aimX, dy = ball.y - aimY, d = len(dx, dy), m = Math.min(150, d), nx = dx / (d || 1), ny = dy / (d || 1); dynamicG.lineStyle(4, 0xffe7a3); dynamicG.beginPath(); dynamicG.moveTo(ball.x, ball.y); dynamicG.lineTo(ball.x + nx * m * 1.7, ball.y + ny * m * 1.7); dynamicG.strokePath(); dynamicG.fillStyle(0xffe7a3); dynamicG.fillCircle(ball.x + nx * m * 1.7, ball.y + ny * m * 1.7, 5); }
             ballShape.setPosition(ball.x, ball.y);
         }
