@@ -30,6 +30,17 @@
             position: relative
         }
 
+        #game::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url("image.png") center / 45% auto no-repeat;
+            filter: invert(1);
+            mix-blend-mode: screen;
+            opacity: .25;
+            pointer-events: none
+        }
+
         #game canvas {
             display: block
         }
@@ -40,13 +51,80 @@
             bottom: 9px;
             color: #c4d6d0;
             font-size: 12px;
-            pointer-events: none
+            pointer-events: none;
+            z-index: 1
+        }
+
+        #start-screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            padding: 24px;
+            box-sizing: border-box;
+            background: rgba(5, 14, 23, .86);
+            text-align: center;
+            z-index: 2
+        }
+
+        #start-screen[hidden] {
+            display: none
+        }
+
+        #start-screen .eyebrow {
+            margin: 0;
+            color: #a6cbbd;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .16em;
+            text-transform: uppercase
+        }
+
+        #start-screen h1 {
+            margin: 0;
+            color: #fff2c7;
+            font-size: clamp(32px, 6vw, 58px);
+            line-height: 1.05
+        }
+
+        #start-screen .intro {
+            max-width: 470px;
+            margin: 0;
+            color: #d3e2dc;
+            line-height: 1.6
+        }
+
+        #start-button {
+            border: 2px solid #f9e9a3;
+            border-radius: 999px;
+            padding: 13px 34px;
+            background: #216d54;
+            color: #fff2c7;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        #start-button:hover,
+        #start-button:focus-visible {
+            background: #2b8968;
+            outline: 3px solid rgba(249, 233, 163, .35);
+            outline-offset: 3px
         }
     </style>
 </head>
 
 <body>
     <div id="game">
+        <section id="start-screen" aria-labelledby="start-title">
+            <p class="eyebrow">DHBW Stuttgart · Campus Championship</p>
+            <h1 id="start-title">Black Hole<br>Mini Golf</h1>
+            <p class="intro">Keep your academic standing: dodge the black holes and finish the semester with the fewest strokes.</p>
+            <button id="start-button" type="button">Start game</button>
+        </section>
         <div id="hint">Drag backward from the ball to aim · Release to shoot · R to retry · N for next hole after
             winning</div>
     </div>
@@ -74,10 +152,11 @@
                 holes: [[385, 240, 27, 230000], [650, 400, 31, 245000]], obstacles: [[285, 180, 30], [540, 485, 27], [775, 305, 24]]
             }
         ];
-        let sceneRef, ball, levelIndex = 0, strokes = 0, total = 0, won = false, lost = false, dragging = false, aimX = 0, aimY = 0, acc = 0;
-        let courseG, dynamicG, hud, notice, help, ballShape;
+        let sceneRef, ball, levelIndex = 0, strokes = 0, total = 0, won = false, lost = false, swallowing = false, swallowTween = null, dragging = false, aimX = 0, aimY = 0, acc = 0;
+        let courseG, dynamicG, hud, notice, help, ballShape, readyText;
         const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
         const len = (x, y) => Math.hypot(x, y);
+        const canShoot = () => !won && !lost && len(ball.vx, ball.vy) <= 15;
         function pointInPolygon(x, y, poly) {
             let inside = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
                 const a = poly[i], b = poly[j]; if (((a[1] > y) !== (b[1] > y)) && (x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0])) inside = !inside;
@@ -86,7 +165,10 @@
         function closestSegment(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1); return [ax + t * dx, ay + t * dy]; }
         function polygon(g, p) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++)g.lineTo(p[i][0], p[i][1]); g.closePath(); }
         function setupLevel() {
+            if (swallowTween) { swallowTween.stop(); swallowTween = null; }
+            swallowing = false;
             const l = LEVELS[levelIndex]; ball = { x: l.start[0], y: l.start[1], vx: 0, vy: 0 }; strokes = 0; won = false; lost = false; dragging = false; acc = 0;
+            ballShape.setScale(1); ballShape.setAlpha(1); ballShape.setAngle(0);
             courseG.clear();
             // Shadow, stone edging, felt, and subtle fairway stripes.
             courseG.fillStyle(0x02080b, .55); polygon(courseG, l.path.map(([x, y]) => [x + 8, y + 10])); courseG.fillPath();
@@ -107,13 +189,27 @@
             courseG.lineStyle(3, 0xf9e9a3); courseG.beginPath(); courseG.moveTo(poleX, poleBaseY); courseG.lineTo(poleX, goalY - 75); courseG.strokePath();
             courseG.fillStyle(0xffc86a); courseG.fillTriangle(poleX, goalY - 74, goalX + 60, goalY - 60, poleX, goalY - 48);
             hud.setText(`HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${l.name}    |    PAR ${l.par}    |    STROKES ${strokes}    |    TOTAL ${total}`);
-            notice.setText(''); help.setText('Purple rings pull; the whitehole repels slow shots; hit it fast to score.'); ballShape.setPosition(ball.x, ball.y);
+            notice.setText(''); help.setText('Drag back to shoot. Purple rings pull; hit the whitehole fast to score; get swallowed and you are exmatriculated.'); ballShape.setPosition(ball.x, ball.y);
         }
-        function lose() { if (won || lost) return; lost = true; notice.setText('SWALLOWED!\nPress R to retry'); }
+        function lose(x, y) {
+            if (won || lost) return;
+            lost = true; swallowing = true; notice.setText('');
+            ballShape.setPosition(ball.x, ball.y);
+            swallowTween = sceneRef.tweens.add({
+                targets: ballShape,
+                x, y,
+                scale: 0,
+                alpha: 0,
+                angle: 720,
+                duration: 650,
+                ease: 'Cubic.easeIn',
+                onComplete: () => notice.setText('EXAM NOT PASSED!\nEXMATRICULATED!\nPress R to retake the exam')
+            });
+        }
         function win() { if (won || lost) return; won = true; notice.setText(`HOLE COMPLETE!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for next hole`); }
         function step(dt) {
             if (won || lost) return; const l = LEVELS[levelIndex]; let ax = 0, ay = 0;
-            for (const [x, y, r, power] of l.holes) { const dx = x - ball.x, dy = y - ball.y, d = len(dx, dy); if (d < r + R * .5) { lose(); return; } if (d > r + RING_EXTRA) continue; const f = Math.min(2500, power / Math.max(1000, d * d)); ax += f * dx / Math.max(1, d); ay += f * dy / Math.max(1, d); }
+            for (const [x, y, r, power] of l.holes) { const dx = x - ball.x, dy = y - ball.y, d = len(dx, dy); if (d < r + R * .5) { lose(x, y); return; } if (d > r + RING_EXTRA) continue; const f = Math.min(2500, power / Math.max(1000, d * d)); ax += f * dx / Math.max(1, d); ay += f * dy / Math.max(1, d); }
             const hillDx = ball.x - l.goal[0], hillDy = ball.y - l.goal[1], hillDistance = len(hillDx, hillDy);
             if (hillDistance > 0 && hillDistance < GOAL_HILL_RADIUS) {
                 const hillForce = Math.min(2500, GOAL_HILL_POWER / Math.max(1000, hillDistance * hillDistance));
@@ -163,7 +259,8 @@
         }
         function draw(time) {
             dynamicG.clear(); const l = LEVELS[levelIndex];
-            for (const [x, y, r] of l.holes) {
+            for (let i = 0; i < l.holes.length; i++) {
+                const [x, y, r] = l.holes[i], phase = time / 320 + i * 1.7;
                 dynamicG.fillStyle(0x7940b6, .35);
                 dynamicG.fillCircle(x, y, r + 9);
                 for (let distance = RING_EXTRA; distance >= 0; distance -= 2) {
@@ -171,17 +268,32 @@
                     dynamicG.lineStyle(2, 0x9868fc, alpha);
                     dynamicG.strokeCircle(x, y, r + 3 + distance);
                 }
-                const pulse = (time % 2400) / 2400;
-                const pulseRadius = r + RING_EXTRA - pulse * (RING_EXTRA - 10);
-                const pulseAlpha = .55 * Math.sin(Math.PI * pulse) * Math.exp(-pulse * 2.5);
+                const inwardPulse = (time % 2400) / 2400;
+                const pulseRadius = r + RING_EXTRA - inwardPulse * (RING_EXTRA - 10);
+                const pulseAlpha = .55 * Math.sin(Math.PI * inwardPulse) * Math.exp(-inwardPulse * 2.5);
                 dynamicG.lineStyle(2, 0xcda1ff, pulseAlpha);
                 dynamicG.strokeCircle(x, y, pulseRadius);
+                for (let dot = 0; dot < 3; dot++) {
+                    const angle = phase + dot * Math.PI * 2 / 3;
+                    dynamicG.fillStyle(0xe4caff, .75);
+                    dynamicG.fillCircle(x + Math.cos(angle) * (r + 10), y + Math.sin(angle) * (r + 10), 2.5);
+                }
                 dynamicG.fillStyle(0x0b0615);
                 dynamicG.fillCircle(x, y, r);
                 dynamicG.lineStyle(4, 0xcda1ff);
                 dynamicG.strokeCircle(x, y, r + 2);
                 dynamicG.fillStyle(0x000000);
                 dynamicG.fillCircle(x, y, r - 5);
+            }
+            const ready = canShoot() && !dragging;
+            readyText.setVisible(ready);
+            if (ready) {
+                const pulse = (Math.sin(time / 180) + 1) / 2;
+                dynamicG.lineStyle(2, 0xffe7a3, .35 + pulse * .45);
+                dynamicG.strokeCircle(ball.x, ball.y, 16 + pulse * 8);
+                readyText.setPosition(ball.x, ball.y - 31);
+                readyText.setAlpha(.7 + pulse * .3);
+                readyText.setScale(1 + pulse * .06);
             }
             const [goalX, goalY] = l.goal;
             for (let distance = GOAL_HILL_RADIUS - GOAL_CAPTURE_RADIUS; distance >= 0; distance -= 2) {
@@ -195,19 +307,22 @@
             dynamicG.lineStyle(2, 0xe7fcff, pulseAlpha);
             dynamicG.strokeCircle(goalX, goalY, pulseRadius);
             if (dragging && !won && !lost) { const dx = ball.x - aimX, dy = ball.y - aimY, d = len(dx, dy), m = Math.min(150, d), nx = dx / (d || 1), ny = dy / (d || 1); dynamicG.lineStyle(4, 0xffe7a3); dynamicG.beginPath(); dynamicG.moveTo(ball.x, ball.y); dynamicG.lineTo(ball.x + nx * m * 1.7, ball.y + ny * m * 1.7); dynamicG.strokePath(); dynamicG.fillStyle(0xffe7a3); dynamicG.fillCircle(ball.x + nx * m * 1.7, ball.y + ny * m * 1.7, 5); }
-            ballShape.setPosition(ball.x, ball.y);
+            if (!swallowing) ballShape.setPosition(ball.x, ball.y);
         }
         const config = {
-            type: Phaser.AUTO, parent: 'game', width: W, height: H, backgroundColor: '#10212a', scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: W, height: H }, scene: {
+            type: Phaser.AUTO, parent: 'game', width: W, height: H, transparent: true, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: W, height: H }, scene: {
                 create() {
-                    sceneRef = this; courseG = this.add.graphics(); dynamicG = this.add.graphics(); ballShape = this.add.circle(0, 0, R, 0xffffff).setStrokeStyle(2, 0xb4e5f0).setDepth(5); hud = this.add.text(24, 20, '', { fontFamily: 'system-ui', fontSize: '19px', color: '#ecfff6', fontStyle: 'bold' }).setDepth(10); help = this.add.text(24, 58, '', { fontFamily: 'system-ui', fontSize: '15px', color: '#a6cbbd' }).setDepth(10); notice = this.add.text(W / 2, H / 2, '', { fontFamily: 'system-ui', fontSize: '38px', color: '#fff2c7', fontStyle: 'bold', align: 'center', stroke: '#091822', strokeThickness: 8 }).setOrigin(.5).setDepth(20); setupLevel();
-                    this.input.on('pointerdown', p => { if (won || lost || len(ball.vx, ball.vy) > 15) return; dragging = true; aimX = p.x; aimY = p.y; });
+                    sceneRef = this; courseG = this.add.graphics(); dynamicG = this.add.graphics(); ballShape = this.add.circle(0, 0, R, 0xffffff).setStrokeStyle(2, 0xb4e5f0).setDepth(5); readyText = this.add.text(0, 0, 'READY', { fontFamily: 'system-ui', fontSize: '12px', color: '#fff2c7', fontStyle: 'bold', stroke: '#091822', strokeThickness: 4 }).setOrigin(.5).setDepth(6); hud = this.add.text(24, 20, '', { fontFamily: 'system-ui', fontSize: '19px', color: '#ecfff6', fontStyle: 'bold' }).setDepth(10); help = this.add.text(24, 58, '', { fontFamily: 'system-ui', fontSize: '15px', color: '#a6cbbd' }).setDepth(10); notice = this.add.text(W / 2, H / 2, '', { fontFamily: 'system-ui', fontSize: '38px', color: '#fff2c7', fontStyle: 'bold', align: 'center', stroke: '#091822', strokeThickness: 8 }).setOrigin(.5).setDepth(20); setupLevel();
+                    this.input.on('pointerdown', p => { if (!canShoot()) return; dragging = true; aimX = p.x; aimY = p.y; });
                     this.input.on('pointermove', p => { if (dragging) { aimX = p.x; aimY = p.y; } });
                     this.input.on('pointerup', p => { if (!dragging) return; dragging = false; const dx = ball.x - p.x, dy = ball.y - p.y, d = len(dx, dy); if (d < 7) return; const v = Math.min(d, 150) / d * 5.5; ball.vx += dx * v; ball.vy += dy * v; strokes++; hud.setText(`HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${LEVELS[levelIndex].name}    |    PAR ${LEVELS[levelIndex].par}    |    STROKES ${strokes}    |    TOTAL ${total}`); });
                     this.input.keyboard.on('keydown-R', () => setupLevel()); this.input.keyboard.on('keydown-N', () => { if (won) { total += strokes; levelIndex = (levelIndex + 1) % LEVELS.length; if (levelIndex === 0) total = 0; setupLevel(); } });
                 }, update(t, delta) { acc += Math.min(.06, delta / 1000); let count = 0; while (acc >= STEP && count++ < MAX_STEPS) { step(STEP); acc -= STEP; } if (count >= MAX_STEPS) acc = 0; draw(t); }
             }
         };
+        document.getElementById('start-button').addEventListener('click', () => {
+            document.getElementById('start-screen').hidden = true;
+        });
         new Phaser.Game(config);
     </script>
 </body>
