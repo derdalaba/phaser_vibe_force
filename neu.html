@@ -48,8 +48,8 @@
         #hint {
             position: absolute;
             left: 12px;
-            right: 140px;
-            bottom: 9px;
+            right: 12px;
+            bottom: 52px;
             color: #c4d6d0;
             font-size: 12px;
             pointer-events: none;
@@ -164,6 +164,7 @@
             bottom: 8px;
             z-index: 3;
             display: flex;
+            align-items: center;
             gap: 6px
         }
 
@@ -178,13 +179,38 @@
             cursor: pointer
         }
 
+        #volume-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border: 1px solid rgba(185, 244, 255, .55);
+            border-radius: 999px;
+            background: rgba(5, 14, 23, .88);
+            color: #e8f6f0;
+            font-size: 12px
+        }
+
+        #volume-slider {
+            width: 82px;
+            accent-color: #b9f4ff;
+            cursor: pointer
+        }
+
+        #volume-value {
+            min-width: 35px;
+            color: #b9f4ff;
+            text-align: right
+        }
+
         #game-actions button:hover:not(:disabled),
         #game-actions button:focus-visible {
             background: #193744
         }
 
         #game-actions button:focus-visible,
-        #results-panel button:focus-visible {
+        #results-panel button:focus-visible,
+        #volume-slider:focus-visible {
             outline: 3px solid #fff2c7;
             outline-offset: 3px
         }
@@ -343,6 +369,9 @@
             #game-actions {
                 right: 5px;
                 bottom: 5px;
+                max-width: calc(100% - 10px);
+                flex-wrap: wrap;
+                justify-content: flex-end;
                 gap: 4px
             }
 
@@ -351,9 +380,24 @@
                 font-size: 11px
             }
 
+            #volume-control {
+                gap: 3px;
+                padding: 4px 6px;
+                font-size: 10px
+            }
+
+            #volume-slider {
+                width: 55px
+            }
+
+            #volume-value {
+                min-width: 32px
+            }
+
             #hint {
-                right: 250px;
+                right: 8px;
                 left: 8px;
+                bottom: 78px;
                 font-size: 10px
             }
 
@@ -421,6 +465,11 @@
             <button id="trajectory-toggle" type="button" aria-pressed="true" title="Toggle shot forecast (T)">Path: On</button>
             <button id="undo-button" type="button" hidden title="Undo the last shot (U)">Undo shot</button>
             <button id="sound-toggle" type="button" aria-pressed="false">Sound: Off</button>
+            <label id="volume-control" for="volume-slider">
+                Vol
+                <input id="volume-slider" type="range" min="0" max="300" step="10" value="140" aria-label="Sound volume, up to 300 percent">
+                <output id="volume-value" for="volume-slider">140%</output>
+            </label>
         </div>
         <div id="hint">Drag back to aim · release to shoot · R retake exam · N next after passing · T forecast · U undo</div>
         <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
@@ -478,7 +527,8 @@
         let dragging = false, aimX = 0, aimY = 0, acc = 0;
         let courseG, dynamicG, hud, notice, help, ballShape, readyText, powerLabel;
         let goalFeedback, goalRuleText, forecastLabel;
-        let campaignComplete = false, bestScore = null, audioContext = null, soundEnabled = false;
+        let campaignComplete = false, bestScore = null, audioContext = null, masterGain = null, soundEnabled = false;
+        let volume = 1.4;
         let assistedRun = false;
         let pathEnabled = true, undoAvailable = false, undoUsed = false, shotSnapshot = null;
         let goalFeedbackTimer = 0;
@@ -486,7 +536,7 @@
         let lastForecastKey = '';
         let holeScores = [];
         let liveStatus, resultsPanel, resultsSummary, scorecardBody, playAgainButton;
-        let trajectoryToggle, undoButton, soundToggle;
+        let trajectoryToggle, undoButton, soundToggle, volumeSlider, volumeValue;
         const particles = [];
         const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
         const len = (x, y) => Math.hypot(x, y);
@@ -646,18 +696,79 @@
                 dynamicG.fillCircle(particle.x, particle.y, particle.radius);
             }
         }
-        function playTone(frequency, duration = .09, type = 'sine') {
-            if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
-            const now = audioContext.currentTime, oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
+        function setMasterVolume() {
+            if (!masterGain || !audioContext) return;
+            masterGain.gain.setTargetAtTime(
+                soundEnabled ? volume : 0,
+                audioContext.currentTime,
+                .02
+            );
+        }
+        function playTone(frequency, duration = .09, type = 'sine', level = 1, delay = 0) {
+            if (!soundEnabled || !audioContext || !masterGain || audioContext.state !== 'running') return;
+            const now = audioContext.currentTime + delay, oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
             oscillator.type = type;
             oscillator.frequency.setValueAtTime(frequency, now);
             gain.gain.setValueAtTime(.0001, now);
-            gain.gain.exponentialRampToValueAtTime(.055, now + .015);
+            gain.gain.exponentialRampToValueAtTime(.18 * level, now + .015);
             gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
             oscillator.connect(gain);
-            gain.connect(audioContext.destination);
+            gain.connect(masterGain);
             oscillator.start(now);
             oscillator.stop(now + duration + .01);
+        }
+        function playSweep(startFrequency, endFrequency, duration, type, level = 1, delay = 0) {
+            if (!soundEnabled || !audioContext || !masterGain || audioContext.state !== 'running') return;
+            const now = audioContext.currentTime + delay;
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(startFrequency, now);
+            oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + duration);
+            gain.gain.setValueAtTime(.0001, now);
+            gain.gain.exponentialRampToValueAtTime(.18 * level, now + .015);
+            gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+            oscillator.connect(gain);
+            gain.connect(masterGain);
+            oscillator.start(now);
+            oscillator.stop(now + duration + .01);
+        }
+        function playSound(name, intensity = 1) {
+            switch (name) {
+                case 'shot':
+                    playSweep(250 + intensity * 2, 115, .12, 'triangle', .8);
+                    playTone(520 + intensity * 2, .045, 'sine', .35, .025);
+                    break;
+                case 'wall':
+                    playTone(210, .055, 'triangle', .3);
+                    break;
+                case 'bumper':
+                    playTone(390, .07, 'triangle', .55);
+                    playTone(620, .045, 'sine', .3, .035);
+                    break;
+                case 'rejected':
+                    playSweep(440, 230, .18, 'triangle', .65);
+                    break;
+                case 'blackhole':
+                    playSweep(260, 100, .34, 'sawtooth', .8);
+                    playSweep(150, 48, .42, 'sine', .9, .12);
+                    playTone(72, .24, 'sine', .6, .32);
+                    break;
+                case 'win':
+                    [523, 659, 784, 1047].forEach((frequency, index) => {
+                        playTone(frequency, .16, 'triangle', .75, index * .085);
+                    });
+                    break;
+                case 'championship':
+                    [523, 659, 784, 1047, 784, 1047, 1318].forEach((frequency, index) => {
+                        playTone(frequency, .19, 'sine', .8, index * .09);
+                    });
+                    break;
+                case 'enabled':
+                    playTone(660, .09, 'sine', .65);
+                    playTone(880, .12, 'sine', .6, .08);
+                    break;
+            }
         }
         function pointInPolygon(x, y, poly) {
             let inside = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -1051,7 +1162,7 @@
             lost = true; swallowing = true; notice.setText('');
             ballShape.setPosition(ball.x, ball.y);
             emitParticles(x, y, 0xcda1ff, 12);
-            playTone(110, .24, 'sawtooth');
+            playSound('blackhole');
             announce(`Blackhole hit during exam ${levelIndex + 1}. Press R to retake it.`);
             if (prefersReducedMotion) {
                 ballShape.setVisible(false);
@@ -1074,7 +1185,7 @@
             won = true;
             const [goalX, goalY] = LEVELS[levelIndex].goal;
             emitParticles(goalX, goalY, 0xe7fcff, 20);
-            playTone(660, .16, 'triangle');
+            playSound('win');
             notice.setText(`EXAM PASSED!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for ${levelIndex === LEVELS.length - 1 ? 'final results' : 'next exam'}`);
             announce(
                 `Exam ${levelIndex + 1} passed in ${strokes} strokes, ` +
@@ -1101,7 +1212,7 @@
             const saveText = isNewBest && !saved ? '\nRecord is for this session only' : '';
             notice.setText(`CHAMPIONSHIP COMPLETE!\nTotal: ${total} strokes\n${recordText}${saveText}\nPress R to play again`);
             emitParticles(W / 2, H / 2, 0xffc86a, 32);
-            playTone(880, .28, 'sine');
+            playSound('championship');
             showResults();
         }
 
@@ -1177,19 +1288,19 @@
 
                 if (event.type === 'wall') {
                     emitParticles(event.x, event.y, 0xb9f4ff, 3);
-                    playTone(220, .05, 'triangle');
+                    playSound('wall');
                 }
 
                 if (event.type === 'bumper') {
                     emitParticles(event.x, event.y, 0xffc86a, 6);
-                    playTone(300, .06, 'triangle');
+                    playSound('bumper');
                 }
 
                 if (event.type === 'goal-rejected') {
                     showGoalFeedback(event.inwardSpeed);
                     emitParticles(event.x, event.y, 0x55dfff, 6);
                     if (event.inwardSpeed > 0) {
-                        playTone(310, .07);
+                        playSound('rejected');
                     }
                 }
 
@@ -1521,7 +1632,7 @@
                         lastForecastKey = '';
                         updateHud();
                         updateUndoButton();
-                        playTone(340 + shot.pull * 2, .08, 'triangle');
+                        playSound('shot', shot.pull);
                         announce(`Shot ${strokes}. Initial speed ${Math.round(len(shot.vx, shot.vy))}.`);
                     });
 
@@ -1579,6 +1690,8 @@
         trajectoryToggle = document.getElementById('trajectory-toggle');
         undoButton = document.getElementById('undo-button');
         soundToggle = document.getElementById('sound-toggle');
+        volumeSlider = document.getElementById('volume-slider');
+        volumeValue = document.getElementById('volume-value');
 
         setTrajectoryEnabled(pathEnabled);
 
@@ -1596,11 +1709,19 @@
 
         playAgainButton.addEventListener('click', restartCampaign);
 
+        volumeSlider.addEventListener('input', () => {
+            volume = Number(volumeSlider.value) / 100;
+            volumeValue.value = `${volumeSlider.value}%`;
+            volumeValue.textContent = `${volumeSlider.value}%`;
+            setMasterVolume();
+        });
+
         soundToggle.addEventListener('click', async () => {
             if (soundEnabled) {
                 soundEnabled = false;
                 soundToggle.textContent = 'Sound: Off';
                 soundToggle.setAttribute('aria-pressed', 'false');
+                setMasterVolume();
                 return;
             }
 
@@ -1611,6 +1732,15 @@
                     }
 
                     audioContext = new window.AudioContext();
+                    masterGain = audioContext.createGain();
+                    const compressor = audioContext.createDynamicsCompressor();
+                    compressor.threshold.value = -8;
+                    compressor.knee.value = 8;
+                    compressor.ratio.value = 8;
+                    compressor.attack.value = .003;
+                    compressor.release.value = .15;
+                    masterGain.connect(compressor);
+                    compressor.connect(audioContext.destination);
                 }
 
                 await audioContext.resume();
@@ -1622,12 +1752,14 @@
                 soundEnabled = true;
                 soundToggle.textContent = 'Sound: On';
                 soundToggle.setAttribute('aria-pressed', 'true');
-                playTone(520, .08);
+                setMasterVolume();
+                playSound('enabled');
             } catch (error) {
                 soundEnabled = false;
                 soundToggle.textContent = 'Audio unavailable';
                 soundToggle.setAttribute('aria-pressed', 'false');
                 soundToggle.disabled = true;
+                setMasterVolume();
                 console.warn('Audio could not be enabled.', error);
             }
         });
