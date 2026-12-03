@@ -122,7 +122,7 @@
         <section id="start-screen" aria-labelledby="start-title">
             <p class="eyebrow">DHBW Stuttgart · Campus Championship</p>
             <h1 id="start-title">Black Hole<br>Mini Golf</h1>
-            <p class="intro">Guide your ball across the campus course, use the gravity wells to your advantage, and sink the putt in as few strokes as you can.</p>
+            <p class="intro">Keep your academic standing: dodge the black holes and finish the semester with the fewest strokes.</p>
             <button id="start-button" type="button">Start game</button>
         </section>
         <div id="hint">Drag backward from the ball to aim · Release to shoot · R to retry · N for next hole after
@@ -181,7 +181,7 @@
             courseG.lineStyle(3, 0xf9e9a3); courseG.beginPath(); courseG.moveTo(l.goal[0] + 12, l.goal[1] - 5); courseG.lineTo(l.goal[0] + 12, l.goal[1] - 75); courseG.strokePath();
             courseG.fillStyle(0xffc86a); courseG.fillTriangle(l.goal[0] + 12, l.goal[1] - 74, l.goal[0] + 60, l.goal[1] - 60, l.goal[0] + 12, l.goal[1] - 48);
             hud.setText(`HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${l.name}    |    PAR ${l.par}    |    STROKES ${strokes}    |    TOTAL ${total}`);
-            notice.setText(''); help.setText('Drag backward from the ball to shoot. Gravity only acts inside the purple rings.'); ballShape.setPosition(ball.x, ball.y);
+            notice.setText(''); help.setText('Drag backward from the ball to shoot. The purple rings are black holes—get swallowed and you are exmatriculated.'); ballShape.setPosition(ball.x, ball.y);
         }
         function lose(x, y) {
             if (won || lost) return;
@@ -195,7 +195,7 @@
                 angle: 720,
                 duration: 650,
                 ease: 'Cubic.easeIn',
-                onComplete: () => notice.setText('SWALLOWED!\nPress R to retry')
+                onComplete: () => notice.setText('EXAM NOT PASSED!\nEXMATRICULATED!\nPress R to retake the exam')
             });
         }
         function win() { if (won || lost) return; won = true; notice.setText(`HOLE COMPLETE!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for next hole`); }
