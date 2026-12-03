@@ -402,7 +402,8 @@
         <section id="start-screen" aria-labelledby="start-title">
             <p class="eyebrow">DHBW Stuttgart · Campus Championship</p>
             <h1 id="start-title">Black Hole<br>Mini Golf</h1>
-            <p class="intro">Keep your academic standing: dodge the black holes and finish the semester with the fewest strokes.</p>
+            <p class="intro">Welcome to the DHBW Stuttgart campus course. Dodge the exam black holes, keep your academic
+                standing, and putt your way through the semester.</p>
             <p class="rules">Drag backward from the ball to aim, then release. Blackholes swallow the ball. The Whitehole repels weak approaches and only accepts a fast inward shot.</p>
             <p class="record">Personal best: <strong id="best-score">No record yet</strong></p>
             <details class="quick-guide">
@@ -411,7 +412,7 @@
                     <li>Pull opposite the direction you want the ball to travel. The dotted forecast follows the course physics.</li>
                     <li>Use short, controlled pulls around purple blackholes. A direct hit ends the hole.</li>
                     <li>Approach the cyan Whitehole from the outside with inward speed of at least 180. A rejected shot reports its entry speed.</li>
-                    <li>Press <kbd>R</kbd> to retry the hole, <kbd>N</kbd> after a win, <kbd>T</kbd> to toggle the forecast, and <kbd>U</kbd> for one undo per hole.</li>
+                    <li>Press <kbd>R</kbd> to retake an exam, <kbd>N</kbd> after passing, <kbd>T</kbd> to toggle the forecast, and <kbd>U</kbd> for one undo per hole.</li>
                 </ol>
             </details>
             <button id="start-button" type="button">Start game</button>
@@ -421,7 +422,7 @@
             <button id="undo-button" type="button" hidden title="Undo the last shot (U)">Undo shot</button>
             <button id="sound-toggle" type="button" aria-pressed="false">Sound: Off</button>
         </div>
-        <div id="hint">Drag back to aim · release to shoot · T forecast · U undo once per hole</div>
+        <div id="hint">Drag back to aim · release to shoot · R retake exam · N next after passing · T forecast · U undo</div>
         <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
         <section id="results-panel" hidden role="dialog" aria-modal="true" aria-labelledby="results-title">
             <div class="results-card">
@@ -526,7 +527,7 @@
         function updateHud() {
             const level = LEVELS[levelIndex];
             hud.setText(
-                `HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${level.name}` +
+                `EXAM ${levelIndex + 1}/${LEVELS.length}  •  ${level.name}` +
                 `    |    PAR ${level.par}    |    STROKES ${strokes}    |    TOTAL ${total}`
             );
         }
@@ -1043,7 +1044,7 @@
                 `${l.lesson} Purple = gravity · Cyan entry ≥ ${GOAL_ENTRY_SPEED}`
             );
             ballShape.setPosition(ball.x, ball.y);
-            announce(`Hole ${levelIndex + 1}, ${l.name}. Par ${l.par}.`);
+            announce(`Exam ${levelIndex + 1}, ${l.name}. Par ${l.par}.`);
         }
         function lose(x, y) {
             if (won || lost) return;
@@ -1051,7 +1052,7 @@
             ballShape.setPosition(ball.x, ball.y);
             emitParticles(x, y, 0xcda1ff, 12);
             playTone(110, .24, 'sawtooth');
-            announce(`Blackhole hit on hole ${levelIndex + 1}. Press R to retry.`);
+            announce(`Blackhole hit during exam ${levelIndex + 1}. Press R to retake it.`);
             if (prefersReducedMotion) {
                 ballShape.setVisible(false);
                 notice.setText('EXAM NOT PASSED!\nEXMATRICULATED!\nPress R to retake the exam');
@@ -1074,9 +1075,9 @@
             const [goalX, goalY] = LEVELS[levelIndex].goal;
             emitParticles(goalX, goalY, 0xe7fcff, 20);
             playTone(660, .16, 'triangle');
-            notice.setText(`HOLE COMPLETE!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for ${levelIndex === LEVELS.length - 1 ? 'final results' : 'next hole'}`);
+            notice.setText(`EXAM PASSED!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for ${levelIndex === LEVELS.length - 1 ? 'final results' : 'next exam'}`);
             announce(
-                `Hole ${levelIndex + 1} complete in ${strokes} strokes, ` +
+                `Exam ${levelIndex + 1} passed in ${strokes} strokes, ` +
                 `${scoreLabel(strokes, LEVELS[levelIndex].par)}.`
             );
         }
