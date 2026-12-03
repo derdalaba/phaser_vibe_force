@@ -48,6 +48,7 @@
         #hint {
             position: absolute;
             left: 12px;
+            right: 140px;
             bottom: 9px;
             color: #c4d6d0;
             font-size: 12px;
@@ -97,6 +98,48 @@
             line-height: 1.6
         }
 
+        #start-screen .rules {
+            max-width: 560px;
+            margin: 0;
+            color: #a6cbbd;
+            font-size: 14px;
+            line-height: 1.5
+        }
+
+        #start-screen .record {
+            margin: 0;
+            color: #fff2c7;
+            font-size: 14px
+        }
+
+        #start-screen .record strong {
+            color: #b9f4ff
+        }
+
+        .quick-guide {
+            max-width: 560px;
+            color: #d3e2dc;
+            font-size: 13px;
+            text-align: left
+        }
+
+        .quick-guide summary {
+            color: #b9f4ff;
+            cursor: pointer;
+            font-weight: 700;
+            text-align: center
+        }
+
+        .quick-guide ol {
+            margin: 8px 0 0;
+            padding-left: 24px;
+            line-height: 1.5
+        }
+
+        .quick-guide li + li {
+            margin-top: 5px
+        }
+
         #start-button {
             border: 2px solid #f9e9a3;
             border-radius: 999px;
@@ -114,6 +157,243 @@
             outline: 3px solid rgba(249, 233, 163, .35);
             outline-offset: 3px
         }
+
+        #game-actions {
+            position: absolute;
+            right: 12px;
+            bottom: 8px;
+            z-index: 3;
+            display: flex;
+            gap: 6px
+        }
+
+        #game-actions button {
+            border: 1px solid #b9f4ff;
+            border-radius: 999px;
+            padding: 8px 13px;
+            background: rgba(5, 14, 23, .88);
+            color: #e8f6f0;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer
+        }
+
+        #game-actions button:hover:not(:disabled),
+        #game-actions button:focus-visible {
+            background: #193744
+        }
+
+        #game-actions button:focus-visible,
+        #results-panel button:focus-visible {
+            outline: 3px solid #fff2c7;
+            outline-offset: 3px
+        }
+
+        #game-actions button:disabled {
+            cursor: not-allowed;
+            opacity: .55
+        }
+
+        #results-panel {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            display: grid;
+            place-items: center;
+            padding: 18px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            background: rgba(5, 14, 23, .92)
+        }
+
+        #results-panel[hidden] {
+            display: none
+        }
+
+        .results-card {
+            width: min(100%, 560px);
+            max-height: 100%;
+            overflow-y: auto;
+            padding: clamp(18px, 4vw, 32px);
+            box-sizing: border-box;
+            border: 1px solid rgba(185, 244, 255, .55);
+            border-radius: 18px;
+            background: #10232d;
+            box-shadow: 0 18px 60px rgba(0, 0, 0, .4)
+        }
+
+        .results-eyebrow {
+            margin: 0 0 8px;
+            color: #a6cbbd;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-align: center;
+            text-transform: uppercase
+        }
+
+        .results-card h2 {
+            margin: 0 0 12px;
+            color: #fff2c7;
+            font-size: clamp(24px, 5vw, 36px);
+            text-align: center
+        }
+
+        #results-summary {
+            color: #d3e2dc;
+            line-height: 1.5;
+            text-align: center
+        }
+
+        .scorecard {
+            width: 100%;
+            margin: 18px 0;
+            border-collapse: collapse;
+            color: #e8f6f0;
+            font-size: 14px
+        }
+
+        .scorecard th,
+        .scorecard td {
+            padding: 9px 7px;
+            border-bottom: 1px solid rgba(185, 244, 255, .18);
+            text-align: left
+        }
+
+        .scorecard th {
+            color: #a6cbbd;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase
+        }
+
+        .scorecard td:last-child,
+        .scorecard th:last-child {
+            text-align: right
+        }
+
+        .medal {
+            color: #f9e9a3;
+            font-weight: 700
+        }
+
+        #play-again {
+            display: block;
+            margin: 18px auto 0;
+            border: 2px solid #f9e9a3;
+            border-radius: 999px;
+            padding: 11px 26px;
+            background: #216d54;
+            color: #fff2c7;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        #play-again:hover {
+            background: #2b8968
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0
+        }
+
+        @media (max-width: 600px) {
+            #start-screen {
+                gap: 7px;
+                padding: 10px 10px 52px;
+                overflow-y: auto
+            }
+
+            #start-screen .eyebrow {
+                font-size: 9px
+            }
+
+            #start-screen h1 {
+                font-size: clamp(22px, 6vw, 32px)
+            }
+
+            #start-screen .intro,
+            #start-screen .rules {
+                font-size: 12px;
+                line-height: 1.25
+            }
+
+            #start-screen .record {
+                font-size: 11px
+            }
+
+            .quick-guide {
+                font-size: 11px
+            }
+
+            #start-button {
+                padding: 7px 18px;
+                font-size: 13px
+            }
+
+            #game-actions {
+                right: 5px;
+                bottom: 5px;
+                gap: 4px
+            }
+
+            #game-actions button {
+                padding: 5px 9px;
+                font-size: 11px
+            }
+
+            #hint {
+                right: 250px;
+                left: 8px;
+                font-size: 10px
+            }
+
+            #results-panel {
+                padding: 8px
+            }
+
+            .scorecard {
+                margin: 10px 0;
+                font-size: 12px
+            }
+
+            .scorecard th,
+            .scorecard td {
+                padding: 7px 4px
+            }
+        }
+
+        @media (max-height: 520px) {
+            #start-screen {
+                justify-content: flex-start;
+                overflow-y: auto;
+                gap: 7px;
+                padding: 12px
+            }
+
+            #start-screen h1 {
+                font-size: clamp(22px, 5vh, 34px)
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important
+            }
+        }
     </style>
 </head>
 
@@ -123,10 +403,45 @@
             <p class="eyebrow">DHBW Stuttgart · Campus Championship</p>
             <h1 id="start-title">Black Hole<br>Mini Golf</h1>
             <p class="intro">Keep your academic standing: dodge the black holes and finish the semester with the fewest strokes.</p>
+            <p class="rules">Drag backward from the ball to aim, then release. Blackholes swallow the ball. The Whitehole repels weak approaches and only accepts a fast inward shot.</p>
+            <p class="record">Personal best: <strong id="best-score">No record yet</strong></p>
+            <details class="quick-guide">
+                <summary>Quick guide and controls</summary>
+                <ol>
+                    <li>Pull opposite the direction you want the ball to travel. The dotted forecast follows the course physics.</li>
+                    <li>Use short, controlled pulls around purple blackholes. A direct hit ends the hole.</li>
+                    <li>Approach the cyan Whitehole from the outside with inward speed of at least 180. A rejected shot reports its entry speed.</li>
+                    <li>Press <kbd>R</kbd> to retry the hole, <kbd>N</kbd> after a win, <kbd>T</kbd> to toggle the forecast, and <kbd>U</kbd> for one undo per hole.</li>
+                </ol>
+            </details>
             <button id="start-button" type="button">Start game</button>
         </section>
-        <div id="hint">Drag backward from the ball to aim · Release to shoot · R to retry · N for next hole after
-            winning</div>
+        <div id="game-actions" aria-label="Game options">
+            <button id="trajectory-toggle" type="button" aria-pressed="true" title="Toggle shot forecast (T)">Path: On</button>
+            <button id="undo-button" type="button" hidden title="Undo the last shot (U)">Undo shot</button>
+            <button id="sound-toggle" type="button" aria-pressed="false">Sound: Off</button>
+        </div>
+        <div id="hint">Drag back to aim · release to shoot · T forecast · U undo once per hole</div>
+        <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+        <section id="results-panel" hidden role="dialog" aria-modal="true" aria-labelledby="results-title">
+            <div class="results-card">
+                <p class="results-eyebrow">Campus Championship</p>
+                <h2 id="results-title">Round complete</h2>
+                <p id="results-summary"></p>
+                <table class="scorecard">
+                    <thead>
+                        <tr>
+                            <th scope="col">Course</th>
+                            <th scope="col">Par</th>
+                            <th scope="col">Strokes</th>
+                            <th scope="col">Result</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scorecard-body"></tbody>
+                </table>
+                <button id="play-again" type="button">Play championship again</button>
+            </div>
+        </section>
     </div>
     <script>
         'use strict';
@@ -134,29 +449,215 @@
         // Gravity acts only within the visible outermost ring.
         const RING_EXTRA = 38;
         const GOAL_CAPTURE_RADIUS = 17, GOAL_HILL_RADIUS = 72, GOAL_HILL_POWER = 220000, GOAL_ENTRY_SPEED = 180;
+        const MAX_SHOT_PULL = 150, BEST_SCORE_KEY = 'black-hole-mini-golf-best';
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         // Fairways are polygons. All coordinates are in Phaser's 960 x 640 world.
         const LEVELS = [
             {
-                name: 'The Crescent', par: 3, start: [145, 320], goal: [785, 320],
+                name: 'The Crescent', par: 3, lesson: 'SKILL: Bank around the central well.',
+                start: [145, 320], goal: [785, 320],
                 path: [[70, 240], [270, 240], [340, 160], [625, 160], [690, 240], [890, 240], [890, 400], [690, 400], [625, 480], [340, 480], [270, 400], [70, 400]],
                 holes: [[485, 320, 26, 230000]], obstacles: [[350, 245, 26], [625, 395, 26]]
             },
             {
-                name: 'Dogleg Galaxy', par: 4, start: [140, 475], goal: [795, 165],
+                name: 'Dogleg Galaxy', par: 4, lesson: 'SKILL: Route the dogleg around two wells.',
+                start: [140, 475], goal: [795, 165],
                 path: [[65, 365], [350, 365], [350, 115], [895, 115], [895, 305], [550, 305], [550, 570], [65, 570]],
                 holes: [[430, 260, 26, 190000], [690, 210, 23, 155000]], obstacles: [[270, 440, 28], [580, 190, 22]]
             },
             {
-                name: 'The S-Bend', par: 5, start: [130, 175], goal: [805, 480],
+                name: 'The S-Bend', par: 5, lesson: 'SKILL: Plan the S-bend and final approach.',
+                start: [130, 175], goal: [805, 480],
                 path: [[65, 80], [505, 80], [505, 220], [890, 220], [890, 565], [420, 565], [420, 410], [65, 410]],
                 holes: [[385, 240, 27, 230000], [650, 400, 31, 245000]], obstacles: [[285, 180, 30], [540, 485, 27], [775, 305, 24]]
             }
         ];
-        let sceneRef, ball, levelIndex = 0, strokes = 0, total = 0, won = false, lost = false, swallowing = false, swallowTween = null, dragging = false, aimX = 0, aimY = 0, acc = 0;
-        let courseG, dynamicG, hud, notice, help, ballShape, readyText;
+        let sceneRef, ball, levelIndex = 0, strokes = 0, total = 0;
+        let won = false, lost = false, swallowing = false, swallowTween = null;
+        let dragging = false, aimX = 0, aimY = 0, acc = 0;
+        let courseG, dynamicG, hud, notice, help, ballShape, readyText, powerLabel;
+        let goalFeedback, goalRuleText, forecastLabel;
+        let campaignComplete = false, bestScore = null, audioContext = null, soundEnabled = false;
+        let assistedRun = false;
+        let pathEnabled = true, undoAvailable = false, undoUsed = false, shotSnapshot = null;
+        let goalFeedbackTimer = 0;
+        let forecast = { points: [], outcome: 'none' };
+        let lastForecastKey = '';
+        let holeScores = [];
+        let liveStatus, resultsPanel, resultsSummary, scorecardBody, playAgainButton;
+        let trajectoryToggle, undoButton, soundToggle;
+        const particles = [];
         const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
         const len = (x, y) => Math.hypot(x, y);
         const canShoot = () => !won && !lost && len(ball.vx, ball.vy) <= 15;
+        function readBestScore() {
+            try {
+                const stored = window.localStorage.getItem(BEST_SCORE_KEY);
+                if (stored === null) return null;
+                const score = Number(stored);
+                if (Number.isSafeInteger(score) && score > 0) return score;
+                console.warn('Ignoring invalid saved best score.');
+            } catch (error) {
+                console.warn('Best score could not be loaded; continuing without persistence.', error);
+            }
+            return null;
+        }
+        function saveBestScore(score) {
+            try {
+                window.localStorage.setItem(BEST_SCORE_KEY, String(score));
+                return true;
+            } catch (error) {
+                console.warn('Best score could not be saved; continuing without persistence.', error);
+                return false;
+            }
+        }
+        function updateBestScoreLabel() {
+            const label = document.getElementById('best-score');
+            if (label) label.textContent = bestScore === null ? 'No record yet' : `${bestScore} strokes`;
+        }
+
+        function announce(message) {
+            liveStatus.textContent = '';
+            window.requestAnimationFrame(() => {
+                liveStatus.textContent = message;
+            });
+        }
+
+        function updateHud() {
+            const level = LEVELS[levelIndex];
+            hud.setText(
+                `HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${level.name}` +
+                `    |    PAR ${level.par}    |    STROKES ${strokes}    |    TOTAL ${total}`
+            );
+        }
+
+        function updateUndoButton() {
+            const canUndo = Boolean(
+                undoAvailable &&
+                shotSnapshot &&
+                !undoUsed &&
+                !campaignComplete
+            );
+
+            undoButton.hidden = !canUndo;
+            undoButton.setAttribute('aria-disabled', String(!canUndo));
+        }
+
+        function scoreLabel(score, par) {
+            const difference = score - par;
+
+            if (difference <= -3) return 'Albatross';
+            if (difference === -2) return 'Eagle';
+            if (difference === -1) return 'Birdie';
+            if (difference === 0) return 'Par';
+            if (difference === 1) return 'Bogey';
+            if (difference === 2) return 'Double bogey';
+            return `+${difference}`;
+        }
+
+        function renderScorecard() {
+            scorecardBody.replaceChildren();
+
+            LEVELS.forEach((level, index) => {
+                const strokesForHole = holeScores[index];
+                const row = document.createElement('tr');
+                const courseCell = document.createElement('th');
+                const parCell = document.createElement('td');
+                const strokesCell = document.createElement('td');
+                const resultCell = document.createElement('td');
+                const resultBadge = document.createElement('span');
+
+                courseCell.scope = 'row';
+                courseCell.textContent = `${index + 1}. ${level.name}`;
+                parCell.textContent = String(level.par);
+                strokesCell.textContent = String(strokesForHole);
+                resultBadge.className = 'medal';
+                resultBadge.textContent = scoreLabel(strokesForHole, level.par);
+                resultCell.append(resultBadge);
+                row.append(courseCell, parCell, strokesCell, resultCell);
+                scorecardBody.append(row);
+            });
+        }
+
+        function showResults() {
+            const parTotal = LEVELS.reduce((sum, level) => sum + level.par, 0);
+            const difference = total - parTotal;
+            const relation = difference === 0
+                ? 'on par'
+                : difference < 0
+                    ? `${Math.abs(difference)} under par`
+                    : `${difference} over par`;
+            const assistNotice = assistedRun
+                ? ' Undo assist was used, so this round will not replace your personal best.'
+                : '';
+
+            resultsSummary.textContent =
+                `${total} strokes · ${relation}. ` +
+                `Personal best: ${bestScore === null ? 'none yet' : `${bestScore} strokes`}.` +
+                assistNotice;
+            renderScorecard();
+            resultsPanel.hidden = false;
+            playAgainButton.focus();
+            announce(`Championship complete. ${total} strokes, ${relation}.`);
+        }
+
+        function hideResults() {
+            resultsPanel.hidden = true;
+        }
+
+        function showGoalFeedback(inwardSpeed) {
+            const reportedSpeed = Math.max(0, Math.round(inwardSpeed));
+            const message = `TOO SLOW  ·  ${reportedSpeed}/${GOAL_ENTRY_SPEED} INWARD`;
+
+            goalFeedback.setText(message);
+            goalFeedback.setColor('#b9f4ff');
+            goalFeedback.setVisible(true);
+            goalFeedbackTimer = 1.8;
+            announce(
+                `Whitehole rejected the shot. Inward speed ${reportedSpeed}; ` +
+                `${GOAL_ENTRY_SPEED} required.`
+            );
+        }
+
+        function emitParticles(x, y, color, count = 10) {
+            if (prefersReducedMotion) return;
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2, speed = 45 + Math.random() * 110;
+                const life = .3 + Math.random() * .35;
+                particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life, maxLife: life, color, radius: 1.5 + Math.random() * 2 });
+            }
+            if (particles.length > 120) particles.splice(0, particles.length - 120);
+        }
+        function updateParticles(dt) {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const particle = particles[i];
+                particle.x += particle.vx * dt;
+                particle.y += particle.vy * dt;
+                particle.vx *= Math.exp(-2 * dt);
+                particle.vy *= Math.exp(-2 * dt);
+                particle.life -= dt;
+                if (particle.life <= 0) particles.splice(i, 1);
+            }
+        }
+        function drawParticles() {
+            for (const particle of particles) {
+                dynamicG.fillStyle(particle.color, particle.life / particle.maxLife);
+                dynamicG.fillCircle(particle.x, particle.y, particle.radius);
+            }
+        }
+        function playTone(frequency, duration = .09, type = 'sine') {
+            if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+            const now = audioContext.currentTime, oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(frequency, now);
+            gain.gain.setValueAtTime(.0001, now);
+            gain.gain.exponentialRampToValueAtTime(.055, now + .015);
+            gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start(now);
+            oscillator.stop(now + duration + .01);
+        }
         function pointInPolygon(x, y, poly) {
             let inside = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
                 const a = poly[i], b = poly[j]; if (((a[1] > y) !== (b[1] > y)) && (x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0])) inside = !inside;
@@ -164,11 +665,356 @@
         }
         function closestSegment(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1); return [ax + t * dx, ay + t * dy]; }
         function polygon(g, p) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++)g.lineTo(p[i][0], p[i][1]); g.closePath(); }
-        function setupLevel() {
+        function advancePhysics(state, level, dt) {
+            const events = [];
+            let ax = 0;
+            let ay = 0;
+
+            for (const [x, y, radius, power] of level.holes) {
+                const dx = x - state.x;
+                const dy = y - state.y;
+                const distance = len(dx, dy);
+
+                if (distance < radius + R * .5) {
+                    events.push({ type: 'blackhole', x, y });
+                    return events;
+                }
+
+                if (distance > radius + RING_EXTRA) {
+                    continue;
+                }
+
+                const force = Math.min(2500, power / Math.max(1000, distance * distance));
+                ax += force * dx / Math.max(1, distance);
+                ay += force * dy / Math.max(1, distance);
+            }
+
+            const hillDx = state.x - level.goal[0];
+            const hillDy = state.y - level.goal[1];
+            const hillDistance = len(hillDx, hillDy);
+
+            if (hillDistance > 0 && hillDistance < GOAL_HILL_RADIUS) {
+                const hillForce = Math.min(
+                    2500,
+                    GOAL_HILL_POWER / Math.max(1000, hillDistance * hillDistance)
+                );
+                ax += hillForce * hillDx / hillDistance;
+                ay += hillForce * hillDy / hillDistance;
+            }
+
+            state.vx += ax * dt;
+            state.vy += ay * dt;
+            const damping = Math.exp(-.9 * dt);
+            state.vx *= damping;
+            state.vy *= damping;
+
+            const oldX = state.x;
+            const oldY = state.y;
+            state.x += state.vx * dt;
+            state.y += state.vy * dt;
+
+            for (let iteration = 0; iteration < 3; iteration++) {
+                let nearestPoint = null;
+                let nearestDistance = Infinity;
+                const path = level.path;
+
+                for (let i = 0; i < path.length; i++) {
+                    const start = path[i];
+                    const end = path[(i + 1) % path.length];
+                    const [closestX, closestY] = closestSegment(
+                        state.x,
+                        state.y,
+                        ...start,
+                        ...end
+                    );
+                    const distance = len(state.x - closestX, state.y - closestY);
+
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance;
+                        nearestPoint = [closestX, closestY];
+                    }
+                }
+
+                const inside = pointInPolygon(state.x, state.y, path);
+
+                if (inside && nearestDistance >= R) {
+                    break;
+                }
+
+                if (!nearestPoint) {
+                    break;
+                }
+
+                let normalX = state.x - nearestPoint[0];
+                let normalY = state.y - nearestPoint[1];
+                let distance = len(normalX, normalY);
+
+                if (!inside) {
+                    normalX = -normalX;
+                    normalY = -normalY;
+                }
+
+                if (distance < .0001) {
+                    normalX = state.x - oldX;
+                    normalY = state.y - oldY;
+                    distance = len(normalX, normalY) || 1;
+                }
+
+                normalX /= distance;
+                normalY /= distance;
+                state.x = nearestPoint[0] + normalX * (R + .2);
+                state.y = nearestPoint[1] + normalY * (R + .2);
+
+                const normalVelocity = state.vx * normalX + state.vy * normalY;
+
+                if (normalVelocity < 0) {
+                    state.vx -= 1.72 * normalVelocity * normalX;
+                    state.vy -= 1.72 * normalVelocity * normalY;
+                    events.push({
+                        type: 'wall',
+                        x: nearestPoint[0],
+                        y: nearestPoint[1]
+                    });
+                }
+            }
+
+            for (const [x, y, radius] of level.obstacles) {
+                const dx = state.x - x;
+                const dy = state.y - y;
+                const distance = len(dx, dy);
+                const collisionRadius = R + radius + 4;
+
+                if (distance >= collisionRadius) {
+                    continue;
+                }
+
+                const normalX = dx / (distance || 1);
+                const normalY = dy / (distance || 1);
+                state.x = x + normalX * collisionRadius;
+                state.y = y + normalY * collisionRadius;
+
+                const normalVelocity = state.vx * normalX + state.vy * normalY;
+
+                if (normalVelocity < 0) {
+                    state.vx -= 1.8 * normalVelocity * normalX;
+                    state.vy -= 1.8 * normalVelocity * normalY;
+                    events.push({ type: 'bumper', x, y });
+                }
+            }
+
+            const goalDx = state.x - level.goal[0];
+            const goalDy = state.y - level.goal[1];
+            const goalDistance = len(goalDx, goalDy);
+
+            if (goalDistance < GOAL_CAPTURE_RADIUS) {
+                let normalX;
+                let normalY;
+
+                if (goalDistance > 0) {
+                    normalX = goalDx / goalDistance;
+                    normalY = goalDy / goalDistance;
+                } else {
+                    const previousDx = oldX - level.goal[0];
+                    const previousDy = oldY - level.goal[1];
+                    const previousDistance = len(previousDx, previousDy);
+                    normalX = previousDistance > 0 ? previousDx / previousDistance : 1;
+                    normalY = previousDistance > 0 ? previousDy / previousDistance : 0;
+                }
+
+                const inwardSpeed = -(state.vx * normalX + state.vy * normalY);
+
+                if (inwardSpeed >= GOAL_ENTRY_SPEED) {
+                    events.push({
+                        type: 'goal',
+                        x: level.goal[0],
+                        y: level.goal[1],
+                        inwardSpeed
+                    });
+                } else {
+                    state.x = level.goal[0] + normalX * GOAL_CAPTURE_RADIUS;
+                    state.y = level.goal[1] + normalY * GOAL_CAPTURE_RADIUS;
+
+                    if (inwardSpeed > 0) {
+                        state.vx += 1.8 * inwardSpeed * normalX;
+                        state.vy += 1.8 * inwardSpeed * normalY;
+                    }
+
+                    events.push({
+                        type: 'goal-rejected',
+                        x: state.x,
+                        y: state.y,
+                        inwardSpeed
+                    });
+                }
+            }
+
+            if (len(state.vx, state.vy) < 1) {
+                state.vx = 0;
+                state.vy = 0;
+            }
+
+            return events;
+        }
+
+        function shotVelocity(fromX, fromY, pullX, pullY) {
+            const dx = fromX - pullX;
+            const dy = fromY - pullY;
+            const distance = len(dx, dy);
+
+            if (distance < 7) {
+                return null;
+            }
+
+            const pull = Math.min(distance, MAX_SHOT_PULL);
+            const scale = pull * 5.5 / distance;
+
+            return {
+                vx: dx * scale,
+                vy: dy * scale,
+                pull,
+                distance
+            };
+        }
+
+        function predictShot() {
+            const shot = shotVelocity(ball.x, ball.y, aimX, aimY);
+
+            if (!shot) {
+                return { points: [], outcome: 'none' };
+            }
+
+            const prediction = {
+                x: ball.x,
+                y: ball.y,
+                vx: ball.vx + shot.vx,
+                vy: ball.vy + shot.vy
+            };
+            const level = LEVELS[levelIndex];
+            const points = [{ x: prediction.x, y: prediction.y }];
+            let outcome = 'range';
+            let rejectedAtGoal = false;
+            const maxSteps = 360;
+
+            for (let frame = 1; frame <= maxSteps; frame++) {
+                const events = advancePhysics(prediction, level, STEP);
+
+                for (const event of events) {
+                    if (event.type === 'blackhole') {
+                        outcome = 'blackhole';
+                    } else if (event.type === 'goal') {
+                        outcome = 'goal';
+                    } else if (event.type === 'goal-rejected') {
+                        rejectedAtGoal = true;
+                    }
+                }
+
+                if (frame % 4 === 0 || outcome === 'goal' || outcome === 'blackhole') {
+                    points.push({ x: prediction.x, y: prediction.y });
+                }
+
+                if (outcome === 'goal' || outcome === 'blackhole') {
+                    break;
+                }
+
+                if (events.some(event => event.type === 'goal-rejected')) {
+                    outcome = 'rejected';
+                }
+
+                if (prediction.vx === 0 && prediction.vy === 0) {
+                    if (!rejectedAtGoal && outcome !== 'rejected') {
+                        outcome = 'settled';
+                    }
+                    break;
+                }
+            }
+
+            return { points, outcome };
+        }
+
+        function updateForecast() {
+            if (!dragging || !pathEnabled || !canShoot()) {
+                forecast = { points: [], outcome: 'none' };
+                lastForecastKey = '';
+                return;
+            }
+
+            const key = [
+                levelIndex,
+                ball.x.toFixed(2),
+                ball.y.toFixed(2),
+                aimX.toFixed(1),
+                aimY.toFixed(1)
+            ].join(':');
+
+            if (key === lastForecastKey) {
+                return;
+            }
+
+            forecast = predictShot();
+            lastForecastKey = key;
+        }
+
+        function drawForecast() {
+            if (forecast.points.length < 2) {
+                return;
+            }
+
+            const colors = {
+                goal: 0x7dffd3,
+                rejected: 0xffc86a,
+                blackhole: 0xcda1ff,
+                settled: 0xb9f4ff,
+                range: 0xe7fcff
+            };
+            const color = colors[forecast.outcome] || colors.range;
+
+            dynamicG.lineStyle(2, color, .55);
+            dynamicG.beginPath();
+            dynamicG.moveTo(forecast.points[0].x, forecast.points[0].y);
+
+            for (let index = 1; index < forecast.points.length; index++) {
+                dynamicG.lineTo(forecast.points[index].x, forecast.points[index].y);
+            }
+
+            dynamicG.strokePath();
+
+            for (let index = 0; index < forecast.points.length; index += 5) {
+                const point = forecast.points[index];
+                dynamicG.fillStyle(color, .72);
+                dynamicG.fillCircle(point.x, point.y, 2.2);
+            }
+
+            const finalPoint = forecast.points[forecast.points.length - 1];
+            dynamicG.lineStyle(2, color, .95);
+            dynamicG.strokeCircle(finalPoint.x, finalPoint.y, 6);
+        }
+
+        function setTrajectoryEnabled(enabled) {
+            pathEnabled = enabled;
+            trajectoryToggle.textContent = `Path: ${enabled ? 'On' : 'Off'}`;
+            trajectoryToggle.setAttribute('aria-pressed', String(enabled));
+
+            if (!enabled) {
+                forecast = { points: [], outcome: 'none' };
+                lastForecastKey = '';
+            }
+        }
+        function setupLevel(resetUndo = true) {
             if (swallowTween) { swallowTween.stop(); swallowTween = null; }
             swallowing = false;
+            particles.length = 0;
+            forecast = { points: [], outcome: 'none' };
+            lastForecastKey = '';
+            shotSnapshot = null;
+            undoAvailable = false;
+            goalFeedbackTimer = 0;
+            goalFeedback.setVisible(false);
+            hideResults();
+            if (resetUndo) {
+                undoUsed = false;
+            }
             const l = LEVELS[levelIndex]; ball = { x: l.start[0], y: l.start[1], vx: 0, vy: 0 }; strokes = 0; won = false; lost = false; dragging = false; acc = 0;
-            ballShape.setScale(1); ballShape.setAlpha(1); ballShape.setAngle(0);
+            ballShape.setVisible(true); ballShape.setScale(1); ballShape.setAlpha(1); ballShape.setAngle(0);
             courseG.clear();
             // Shadow, stone edging, felt, and subtle fairway stripes.
             courseG.fillStyle(0x02080b, .55); polygon(courseG, l.path.map(([x, y]) => [x + 8, y + 10])); courseG.fillPath();
@@ -181,6 +1027,8 @@
             const [goalX, goalY] = l.goal;
             const goalRadius = 18, poleX = goalX + 12;
             const poleBaseY = goalY - Math.sqrt(goalRadius ** 2 - (poleX - goalX) ** 2);
+            goalRuleText.setPosition(goalX, goalY - GOAL_HILL_RADIUS - 12);
+            goalFeedback.setPosition(goalX, goalY + GOAL_HILL_RADIUS + 14);
             courseG.fillStyle(0x55dfff, .12); courseG.fillCircle(goalX, goalY, 30);
             courseG.lineStyle(7, 0x55dfff, .18); courseG.strokeCircle(goalX, goalY, 24);
             courseG.fillStyle(0xb9f4ff); courseG.fillCircle(goalX, goalY, 12);
@@ -188,13 +1036,27 @@
             courseG.lineStyle(3, 0xffffff); courseG.strokeCircle(goalX, goalY, goalRadius);
             courseG.lineStyle(3, 0xf9e9a3); courseG.beginPath(); courseG.moveTo(poleX, poleBaseY); courseG.lineTo(poleX, goalY - 75); courseG.strokePath();
             courseG.fillStyle(0xffc86a); courseG.fillTriangle(poleX, goalY - 74, goalX + 60, goalY - 60, poleX, goalY - 48);
-            hud.setText(`HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${l.name}    |    PAR ${l.par}    |    STROKES ${strokes}    |    TOTAL ${total}`);
-            notice.setText(''); help.setText('Drag back to shoot. Purple rings pull; hit the whitehole fast to score; get swallowed and you are exmatriculated.'); ballShape.setPosition(ball.x, ball.y);
+            updateHud();
+            updateUndoButton();
+            notice.setText('');
+            help.setText(
+                `${l.lesson} Purple = gravity · Cyan entry ≥ ${GOAL_ENTRY_SPEED}`
+            );
+            ballShape.setPosition(ball.x, ball.y);
+            announce(`Hole ${levelIndex + 1}, ${l.name}. Par ${l.par}.`);
         }
         function lose(x, y) {
             if (won || lost) return;
             lost = true; swallowing = true; notice.setText('');
             ballShape.setPosition(ball.x, ball.y);
+            emitParticles(x, y, 0xcda1ff, 12);
+            playTone(110, .24, 'sawtooth');
+            announce(`Blackhole hit on hole ${levelIndex + 1}. Press R to retry.`);
+            if (prefersReducedMotion) {
+                ballShape.setVisible(false);
+                notice.setText('EXAM NOT PASSED!\nEXMATRICULATED!\nPress R to retake the exam');
+                return;
+            }
             swallowTween = sceneRef.tweens.add({
                 targets: ballShape,
                 x, y,
@@ -206,123 +1068,571 @@
                 onComplete: () => notice.setText('EXAM NOT PASSED!\nEXMATRICULATED!\nPress R to retake the exam')
             });
         }
-        function win() { if (won || lost) return; won = true; notice.setText(`HOLE COMPLETE!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for next hole`); }
+        function win() {
+            if (won || lost) return;
+            won = true;
+            const [goalX, goalY] = LEVELS[levelIndex].goal;
+            emitParticles(goalX, goalY, 0xe7fcff, 20);
+            playTone(660, .16, 'triangle');
+            notice.setText(`HOLE COMPLETE!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for ${levelIndex === LEVELS.length - 1 ? 'final results' : 'next hole'}`);
+            announce(
+                `Hole ${levelIndex + 1} complete in ${strokes} strokes, ` +
+                `${scoreLabel(strokes, LEVELS[levelIndex].par)}.`
+            );
+        }
+
+        function finishCampaign() {
+            campaignComplete = true;
+            undoAvailable = false;
+            updateUndoButton();
+            const isNewBest = !assistedRun && (bestScore === null || total < bestScore);
+            let saved = true;
+            if (isNewBest) {
+                bestScore = total;
+                saved = saveBestScore(bestScore);
+                updateBestScoreLabel();
+            }
+            const recordText = assistedRun
+                ? 'ASSISTED ROUND — RECORD NOT SAVED'
+                : isNewBest
+                    ? 'NEW PERSONAL BEST!'
+                    : `PERSONAL BEST: ${bestScore} strokes`;
+            const saveText = isNewBest && !saved ? '\nRecord is for this session only' : '';
+            notice.setText(`CHAMPIONSHIP COMPLETE!\nTotal: ${total} strokes\n${recordText}${saveText}\nPress R to play again`);
+            emitParticles(W / 2, H / 2, 0xffc86a, 32);
+            playTone(880, .28, 'sine');
+            showResults();
+        }
+
+        function advanceAfterWin() {
+            if (!won || campaignComplete) return;
+            total += strokes;
+            holeScores.push(strokes);
+            if (levelIndex === LEVELS.length - 1) {
+                finishCampaign();
+                return;
+            }
+            levelIndex++;
+            setupLevel();
+        }
+        function restartCampaign() {
+            levelIndex = 0;
+            total = 0;
+            holeScores = [];
+            campaignComplete = false;
+            assistedRun = false;
+            undoUsed = false;
+            setupLevel();
+            trajectoryToggle.focus();
+        }
+
+        function undoLastShot() {
+            if (!undoAvailable || !shotSnapshot || undoUsed || campaignComplete) {
+                return;
+            }
+
+            if (swallowTween) {
+                swallowTween.stop();
+                swallowTween = null;
+            }
+
+            ball.x = shotSnapshot.x;
+            ball.y = shotSnapshot.y;
+            ball.vx = shotSnapshot.vx;
+            ball.vy = shotSnapshot.vy;
+            strokes = shotSnapshot.strokes;
+            won = false;
+            lost = false;
+            swallowing = false;
+            dragging = false;
+            undoUsed = true;
+            undoAvailable = false;
+            shotSnapshot = null;
+            goalFeedbackTimer = 0;
+            goalFeedback.setVisible(false);
+            notice.setText('');
+            ballShape.setVisible(true);
+            ballShape.setScale(1);
+            ballShape.setAlpha(1);
+            ballShape.setAngle(0);
+            ballShape.setPosition(ball.x, ball.y);
+            updateHud();
+            updateUndoButton();
+            announce('Last shot undone. The one-use undo assist is spent for this hole.');
+        }
+
         function step(dt) {
-            if (won || lost) return; const l = LEVELS[levelIndex]; let ax = 0, ay = 0;
-            for (const [x, y, r, power] of l.holes) { const dx = x - ball.x, dy = y - ball.y, d = len(dx, dy); if (d < r + R * .5) { lose(x, y); return; } if (d > r + RING_EXTRA) continue; const f = Math.min(2500, power / Math.max(1000, d * d)); ax += f * dx / Math.max(1, d); ay += f * dy / Math.max(1, d); }
-            const hillDx = ball.x - l.goal[0], hillDy = ball.y - l.goal[1], hillDistance = len(hillDx, hillDy);
-            if (hillDistance > 0 && hillDistance < GOAL_HILL_RADIUS) {
-                const hillForce = Math.min(2500, GOAL_HILL_POWER / Math.max(1000, hillDistance * hillDistance));
-                ax += hillForce * hillDx / hillDistance;
-                ay += hillForce * hillDy / hillDistance;
+            if (won || lost) {
+                return;
             }
-            ball.vx += ax * dt; ball.vy += ay * dt; const damp = Math.exp(-.9 * dt); ball.vx *= damp; ball.vy *= damp;
-            const oldX = ball.x, oldY = ball.y; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
-            // Resolve collisions with fairway boundary segments, with inward normals.
-            for (let iteration = 0; iteration < 3; iteration++) {
-                let best = null, dist = Infinity; const p = l.path;
-                for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; const [cx, cy] = closestSegment(ball.x, ball.y, ...a, ...b); const d = len(ball.x - cx, ball.y - cy); if (d < dist) { dist = d; best = [cx, cy]; } }
-                const inside = pointInPolygon(ball.x, ball.y, p);
-                if (inside && dist >= R) break;
-                if (!best) break;
-                let nx = ball.x - best[0], ny = ball.y - best[1], d = len(nx, ny);
-                if (!inside) { nx = -nx; ny = -ny; } if (d < .0001) { nx = ball.x - oldX; ny = ball.y - oldY; d = len(nx, ny) || 1; }
-                nx /= d; ny /= d; ball.x = best[0] + nx * (R + .2); ball.y = best[1] + ny * (R + .2);
-                const vn = ball.vx * nx + ball.vy * ny; if (vn < 0) { ball.vx -= 1.72 * vn * nx; ball.vy -= 1.72 * vn * ny; }
-            }
-            // Round bumpers inside the fairway.
-            for (const [x, y, r] of l.obstacles) { const dx = ball.x - x, dy = ball.y - y, d = len(dx, dy); if (d < R + r + 4) { const nx = dx / (d || 1), ny = dy / (d || 1); ball.x = x + nx * (R + r + 4); ball.y = y + ny * (R + r + 4); const vn = ball.vx * nx + ball.vy * ny; if (vn < 0) { ball.vx -= 1.8 * vn * nx; ball.vy -= 1.8 * vn * ny; } } }
-            const goalDx = ball.x - l.goal[0], goalDy = ball.y - l.goal[1], goalDistance = len(goalDx, goalDy);
-            if (goalDistance < GOAL_CAPTURE_RADIUS) {
-                let normalX, normalY;
-                if (goalDistance > 0) {
-                    normalX = goalDx / goalDistance;
-                    normalY = goalDy / goalDistance;
-                } else {
-                    const previousDx = oldX - l.goal[0], previousDy = oldY - l.goal[1], previousDistance = len(previousDx, previousDy);
-                    normalX = previousDistance > 0 ? previousDx / previousDistance : 1;
-                    normalY = previousDistance > 0 ? previousDy / previousDistance : 0;
+
+            const events = advancePhysics(ball, LEVELS[levelIndex], dt);
+
+            for (const event of events) {
+                if (event.type === 'blackhole') {
+                    lose(event.x, event.y);
+                    return;
                 }
-                const inwardSpeed = -(ball.vx * normalX + ball.vy * normalY);
-                if (inwardSpeed >= GOAL_ENTRY_SPEED) {
-                    win();
-                } else {
-                    ball.x = l.goal[0] + normalX * GOAL_CAPTURE_RADIUS;
-                    ball.y = l.goal[1] + normalY * GOAL_CAPTURE_RADIUS;
-                    if (inwardSpeed > 0) {
-                        ball.vx += 1.8 * inwardSpeed * normalX;
-                        ball.vy += 1.8 * inwardSpeed * normalY;
+
+                if (event.type === 'wall') {
+                    emitParticles(event.x, event.y, 0xb9f4ff, 3);
+                    playTone(220, .05, 'triangle');
+                }
+
+                if (event.type === 'bumper') {
+                    emitParticles(event.x, event.y, 0xffc86a, 6);
+                    playTone(300, .06, 'triangle');
+                }
+
+                if (event.type === 'goal-rejected') {
+                    showGoalFeedback(event.inwardSpeed);
+                    emitParticles(event.x, event.y, 0x55dfff, 6);
+                    if (event.inwardSpeed > 0) {
+                        playTone(310, .07);
                     }
                 }
+
+                if (event.type === 'goal') {
+                    win();
+                    return;
+                }
             }
-            if (len(ball.vx, ball.vy) < 1) { ball.vx = 0; ball.vy = 0; }
         }
+
         function draw(time) {
-            dynamicG.clear(); const l = LEVELS[levelIndex];
-            for (let i = 0; i < l.holes.length; i++) {
-                const [x, y, r] = l.holes[i], phase = time / 320 + i * 1.7;
+            dynamicG.clear();
+            const level = LEVELS[levelIndex];
+
+            for (let index = 0; index < level.holes.length; index++) {
+                const [x, y, radius] = level.holes[index];
+                const phase = (prefersReducedMotion ? 0 : time / 320) + index * 1.7;
+
                 dynamicG.fillStyle(0x7940b6, .35);
-                dynamicG.fillCircle(x, y, r + 9);
+                dynamicG.fillCircle(x, y, radius + 9);
+
                 for (let distance = RING_EXTRA; distance >= 0; distance -= 2) {
                     const alpha = .16 * Math.exp(-distance / 14);
                     dynamicG.lineStyle(2, 0x9868fc, alpha);
-                    dynamicG.strokeCircle(x, y, r + 3 + distance);
+                    dynamicG.strokeCircle(x, y, radius + 3 + distance);
                 }
-                const inwardPulse = (time % 2400) / 2400;
-                const pulseRadius = r + RING_EXTRA - inwardPulse * (RING_EXTRA - 10);
-                const pulseAlpha = .55 * Math.sin(Math.PI * inwardPulse) * Math.exp(-inwardPulse * 2.5);
+
+                const inwardPulse = prefersReducedMotion ? .5 : (time % 2400) / 2400;
+                const pulseRadius = radius + RING_EXTRA - inwardPulse * (RING_EXTRA - 10);
+                const pulseAlpha = prefersReducedMotion
+                    ? .14
+                    : .55 * Math.sin(Math.PI * inwardPulse) * Math.exp(-inwardPulse * 2.5);
+
                 dynamicG.lineStyle(2, 0xcda1ff, pulseAlpha);
                 dynamicG.strokeCircle(x, y, pulseRadius);
+
                 for (let dot = 0; dot < 3; dot++) {
                     const angle = phase + dot * Math.PI * 2 / 3;
                     dynamicG.fillStyle(0xe4caff, .75);
-                    dynamicG.fillCircle(x + Math.cos(angle) * (r + 10), y + Math.sin(angle) * (r + 10), 2.5);
+                    dynamicG.fillCircle(
+                        x + Math.cos(angle) * (radius + 10),
+                        y + Math.sin(angle) * (radius + 10),
+                        2.5
+                    );
                 }
+
                 dynamicG.fillStyle(0x0b0615);
-                dynamicG.fillCircle(x, y, r);
+                dynamicG.fillCircle(x, y, radius);
                 dynamicG.lineStyle(4, 0xcda1ff);
-                dynamicG.strokeCircle(x, y, r + 2);
+                dynamicG.strokeCircle(x, y, radius + 2);
                 dynamicG.fillStyle(0x000000);
-                dynamicG.fillCircle(x, y, r - 5);
+                dynamicG.fillCircle(x, y, radius - 5);
             }
+
             const ready = canShoot() && !dragging;
             readyText.setVisible(ready);
+
             if (ready) {
-                const pulse = (Math.sin(time / 180) + 1) / 2;
+                const pulse = prefersReducedMotion ? 0 : (Math.sin(time / 180) + 1) / 2;
                 dynamicG.lineStyle(2, 0xffe7a3, .35 + pulse * .45);
                 dynamicG.strokeCircle(ball.x, ball.y, 16 + pulse * 8);
                 readyText.setPosition(ball.x, ball.y - 31);
                 readyText.setAlpha(.7 + pulse * .3);
                 readyText.setScale(1 + pulse * .06);
             }
-            const [goalX, goalY] = l.goal;
-            for (let distance = GOAL_HILL_RADIUS - GOAL_CAPTURE_RADIUS; distance >= 0; distance -= 2) {
+
+            const [goalX, goalY] = level.goal;
+
+            for (
+                let distance = GOAL_HILL_RADIUS - GOAL_CAPTURE_RADIUS;
+                distance >= 0;
+                distance -= 2
+            ) {
                 const alpha = .14 * Math.exp(-distance / 18);
                 dynamicG.lineStyle(2, 0x55dfff, alpha);
-                dynamicG.strokeCircle(goalX, goalY, GOAL_CAPTURE_RADIUS + distance);
+                dynamicG.strokeCircle(
+                    goalX,
+                    goalY,
+                    GOAL_CAPTURE_RADIUS + distance
+                );
             }
-            const pulse = (time % 2400) / 2400;
-            const pulseRadius = GOAL_CAPTURE_RADIUS + 4 + pulse * (GOAL_HILL_RADIUS - GOAL_CAPTURE_RADIUS - 4);
-            const pulseAlpha = .55 * Math.sin(Math.PI * pulse) * Math.exp(-pulse * 2.5);
+
+            const pulse = prefersReducedMotion ? .5 : (time % 2400) / 2400;
+            const pulseRadius = GOAL_CAPTURE_RADIUS + 4 +
+                pulse * (GOAL_HILL_RADIUS - GOAL_CAPTURE_RADIUS - 4);
+            const pulseAlpha = prefersReducedMotion
+                ? .14
+                : .55 * Math.sin(Math.PI * pulse) * Math.exp(-pulse * 2.5);
+
             dynamicG.lineStyle(2, 0xe7fcff, pulseAlpha);
             dynamicG.strokeCircle(goalX, goalY, pulseRadius);
-            if (dragging && !won && !lost) { const dx = ball.x - aimX, dy = ball.y - aimY, d = len(dx, dy), m = Math.min(150, d), nx = dx / (d || 1), ny = dy / (d || 1); dynamicG.lineStyle(4, 0xffe7a3); dynamicG.beginPath(); dynamicG.moveTo(ball.x, ball.y); dynamicG.lineTo(ball.x + nx * m * 1.7, ball.y + ny * m * 1.7); dynamicG.strokePath(); dynamicG.fillStyle(0xffe7a3); dynamicG.fillCircle(ball.x + nx * m * 1.7, ball.y + ny * m * 1.7, 5); }
-            if (!swallowing) ballShape.setPosition(ball.x, ball.y);
+
+            if (dragging && pathEnabled) {
+                updateForecast();
+                drawForecast();
+            } else {
+                forecast = { points: [], outcome: 'none' };
+                lastForecastKey = '';
+            }
+
+            const forecastMessages = {
+                goal: ['FORECAST: SINK', '#7dffd3'],
+                rejected: ['WHITEHOLE: TOO SLOW', '#ffc86a'],
+                blackhole: ['WARNING: BLACKHOLE', '#cda1ff'],
+                settled: ['FORECAST: STOPS SHORT', '#ffc86a'],
+                range: ['FORECAST: NO SINK', '#b9f4ff']
+            };
+            const forecastMessage = forecastMessages[forecast.outcome];
+            forecastLabel.setVisible(Boolean(dragging && pathEnabled && forecastMessage));
+
+            if (forecastMessage) {
+                forecastLabel.setText(forecastMessage[0]);
+                forecastLabel.setColor(forecastMessage[1]);
+            }
+
+            drawParticles();
+
+            if (goalFeedbackTimer <= 0) {
+                goalFeedback.setVisible(false);
+            }
+
+            powerLabel.setVisible(dragging);
+
+            if (dragging) {
+                const dx = ball.x - aimX;
+                const dy = ball.y - aimY;
+                const pull = len(dx, dy);
+                const power = clamp(pull / MAX_SHOT_PULL, 0, 1);
+                const length = Math.min(MAX_SHOT_PULL, pull);
+                const nx = dx / (pull || 1);
+                const ny = dy / (pull || 1);
+                const arrowX = ball.x + nx * length * 1.7;
+                const arrowY = ball.y + ny * length * 1.7;
+                const shot = shotVelocity(ball.x, ball.y, aimX, aimY);
+                const speed = shot ? Math.round(len(shot.vx, shot.vy)) : 0;
+
+                dynamicG.lineStyle(4, 0xffe7a3);
+                dynamicG.beginPath();
+                dynamicG.moveTo(ball.x, ball.y);
+                dynamicG.lineTo(arrowX, arrowY);
+                dynamicG.strokePath();
+                dynamicG.fillStyle(0xffe7a3);
+                dynamicG.fillCircle(arrowX, arrowY, 5);
+
+                powerLabel.setText(`POWER ${Math.round(power * 100)}% · ${speed} SPEED`);
+                dynamicG.fillStyle(0x06121b, .85);
+                dynamicG.fillRect(W - 184, 42, 160, 12);
+                dynamicG.fillStyle(power > .75 ? 0xffc86a : 0x55dfff, .95);
+                dynamicG.fillRect(W - 182, 44, 156 * power, 8);
+            }
+
+            if (!swallowing) {
+                ballShape.setPosition(ball.x, ball.y);
+            }
         }
         const config = {
-            type: Phaser.AUTO, parent: 'game', width: W, height: H, transparent: true, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: W, height: H }, scene: {
+            type: Phaser.AUTO,
+            parent: 'game',
+            width: W,
+            height: H,
+            transparent: true,
+            scale: {
+                mode: Phaser.Scale.FIT,
+                autoCenter: Phaser.Scale.CENTER_BOTH,
+                width: W,
+                height: H
+            },
+            scene: {
                 create() {
-                    sceneRef = this; courseG = this.add.graphics(); dynamicG = this.add.graphics(); ballShape = this.add.circle(0, 0, R, 0xffffff).setStrokeStyle(2, 0xb4e5f0).setDepth(5); readyText = this.add.text(0, 0, 'READY', { fontFamily: 'system-ui', fontSize: '12px', color: '#fff2c7', fontStyle: 'bold', stroke: '#091822', strokeThickness: 4 }).setOrigin(.5).setDepth(6); hud = this.add.text(24, 20, '', { fontFamily: 'system-ui', fontSize: '19px', color: '#ecfff6', fontStyle: 'bold' }).setDepth(10); help = this.add.text(24, 58, '', { fontFamily: 'system-ui', fontSize: '15px', color: '#a6cbbd' }).setDepth(10); notice = this.add.text(W / 2, H / 2, '', { fontFamily: 'system-ui', fontSize: '38px', color: '#fff2c7', fontStyle: 'bold', align: 'center', stroke: '#091822', strokeThickness: 8 }).setOrigin(.5).setDepth(20); setupLevel();
-                    this.input.on('pointerdown', p => { if (!canShoot()) return; dragging = true; aimX = p.x; aimY = p.y; });
-                    this.input.on('pointermove', p => { if (dragging) { aimX = p.x; aimY = p.y; } });
-                    this.input.on('pointerup', p => { if (!dragging) return; dragging = false; const dx = ball.x - p.x, dy = ball.y - p.y, d = len(dx, dy); if (d < 7) return; const v = Math.min(d, 150) / d * 5.5; ball.vx += dx * v; ball.vy += dy * v; strokes++; hud.setText(`HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${LEVELS[levelIndex].name}    |    PAR ${LEVELS[levelIndex].par}    |    STROKES ${strokes}    |    TOTAL ${total}`); });
-                    this.input.keyboard.on('keydown-R', () => setupLevel()); this.input.keyboard.on('keydown-N', () => { if (won) { total += strokes; levelIndex = (levelIndex + 1) % LEVELS.length; if (levelIndex === 0) total = 0; setupLevel(); } });
-                }, update(t, delta) { acc += Math.min(.06, delta / 1000); let count = 0; while (acc >= STEP && count++ < MAX_STEPS) { step(STEP); acc -= STEP; } if (count >= MAX_STEPS) acc = 0; draw(t); }
+                    sceneRef = this;
+                    courseG = this.add.graphics();
+                    dynamicG = this.add.graphics();
+
+                    ballShape = this.add.circle(0, 0, R, 0xffffff)
+                        .setStrokeStyle(2, 0xb4e5f0)
+                        .setDepth(5);
+
+                    readyText = this.add.text(0, 0, 'READY', {
+                        fontFamily: 'system-ui',
+                        fontSize: '12px',
+                        color: '#fff2c7',
+                        fontStyle: 'bold',
+                        stroke: '#091822',
+                        strokeThickness: 4
+                    })
+                        .setOrigin(.5)
+                        .setDepth(6);
+
+                    powerLabel = this.add.text(W - 24, 17, '', {
+                        fontFamily: 'system-ui',
+                        fontSize: '13px',
+                        color: '#ecfff6',
+                        fontStyle: 'bold',
+                        stroke: '#091822',
+                        strokeThickness: 3
+                    })
+                        .setOrigin(1, 0)
+                        .setDepth(10);
+
+                    forecastLabel = this.add.text(W - 24, 62, '', {
+                        fontFamily: 'system-ui',
+                        fontSize: '11px',
+                        color: '#b9f4ff',
+                        fontStyle: 'bold',
+                        stroke: '#091822',
+                        strokeThickness: 3
+                    })
+                        .setOrigin(1, 0)
+                        .setDepth(10);
+
+                    hud = this.add.text(24, 20, '', {
+                        fontFamily: 'system-ui',
+                        fontSize: '19px',
+                        color: '#ecfff6',
+                        fontStyle: 'bold',
+                        stroke: '#091822',
+                        strokeThickness: 2
+                    })
+                        .setDepth(10);
+
+                    help = this.add.text(24, 58, '', {
+                        fontFamily: 'system-ui',
+                        fontSize: '15px',
+                        color: '#a6cbbd',
+                        stroke: '#091822',
+                        strokeThickness: 2
+                    })
+                        .setDepth(10);
+
+                    goalRuleText = this.add.text(0, 0, '', {
+                        fontFamily: 'system-ui',
+                        fontSize: '12px',
+                        color: '#b9f4ff',
+                        fontStyle: 'bold',
+                        stroke: '#091822',
+                        strokeThickness: 4,
+                        align: 'center'
+                    })
+                        .setOrigin(.5)
+                        .setDepth(12);
+
+                    goalFeedback = this.add.text(0, 0, '', {
+                        fontFamily: 'system-ui',
+                        fontSize: '13px',
+                        color: '#b9f4ff',
+                        fontStyle: 'bold',
+                        stroke: '#091822',
+                        strokeThickness: 4,
+                        align: 'center'
+                    })
+                        .setOrigin(.5)
+                        .setDepth(14)
+                        .setVisible(false);
+
+                    notice = this.add.text(W / 2, H / 2, '', {
+                        fontFamily: 'system-ui',
+                        fontSize: '38px',
+                        color: '#fff2c7',
+                        fontStyle: 'bold',
+                        align: 'center',
+                        stroke: '#091822',
+                        strokeThickness: 8
+                    })
+                        .setOrigin(.5)
+                        .setDepth(20);
+
+                    setupLevel();
+
+                    this.input.on('pointerdown', pointer => {
+                        if (!canShoot()) {
+                            return;
+                        }
+
+                        const distanceToBall = len(
+                            pointer.x - ball.x,
+                            pointer.y - ball.y
+                        );
+
+                        if (distanceToBall > 54) {
+                            return;
+                        }
+
+                        dragging = true;
+                        aimX = pointer.x;
+                        aimY = pointer.y;
+                        lastForecastKey = '';
+                    });
+
+                    this.input.on('pointermove', pointer => {
+                        if (!dragging) {
+                            return;
+                        }
+
+                        aimX = pointer.x;
+                        aimY = pointer.y;
+                    });
+
+                    this.input.on('pointerup', pointer => {
+                        if (!dragging) {
+                            return;
+                        }
+
+                        dragging = false;
+
+                        if (!canShoot()) {
+                            return;
+                        }
+
+                        aimX = pointer.x;
+                        aimY = pointer.y;
+                        const shot = shotVelocity(ball.x, ball.y, aimX, aimY);
+
+                        if (!shot) {
+                            return;
+                        }
+
+                        shotSnapshot = {
+                            x: ball.x,
+                            y: ball.y,
+                            vx: ball.vx,
+                            vy: ball.vy,
+                            strokes
+                        };
+
+                        ball.vx += shot.vx;
+                        ball.vy += shot.vy;
+                        strokes++;
+                        undoAvailable = !undoUsed;
+                        lastForecastKey = '';
+                        updateHud();
+                        updateUndoButton();
+                        playTone(340 + shot.pull * 2, .08, 'triangle');
+                        announce(`Shot ${strokes}. Initial speed ${Math.round(len(shot.vx, shot.vy))}.`);
+                    });
+
+                    this.input.on('pointerupoutside', () => {
+                        dragging = false;
+                        forecast = { points: [], outcome: 'none' };
+                        lastForecastKey = '';
+                    });
+
+                    this.input.keyboard.on('keydown-R', () => {
+                        if (campaignComplete) {
+                            restartCampaign();
+                            return;
+                        }
+
+                        setupLevel(false);
+                    });
+
+                    this.input.keyboard.on('keydown-N', advanceAfterWin);
+                    this.input.keyboard.on('keydown-U', undoLastShot);
+                    this.input.keyboard.on('keydown-T', () => {
+                        setTrajectoryEnabled(!pathEnabled);
+                    });
+                },
+
+                update(time, delta) {
+                    const frameDelta = Math.min(.06, delta / 1000);
+                    acc += frameDelta;
+                    let count = 0;
+
+                    while (acc >= STEP && count++ < MAX_STEPS) {
+                        step(STEP);
+                        acc -= STEP;
+                    }
+
+                    if (count >= MAX_STEPS) {
+                        acc = 0;
+                    }
+
+                    if (goalFeedbackTimer > 0) {
+                        goalFeedbackTimer = Math.max(0, goalFeedbackTimer - frameDelta);
+                    }
+
+                    updateParticles(frameDelta);
+                    draw(time);
+                }
             }
         };
+
+        liveStatus = document.getElementById('live-status');
+        resultsPanel = document.getElementById('results-panel');
+        resultsSummary = document.getElementById('results-summary');
+        scorecardBody = document.getElementById('scorecard-body');
+        playAgainButton = document.getElementById('play-again');
+        trajectoryToggle = document.getElementById('trajectory-toggle');
+        undoButton = document.getElementById('undo-button');
+        soundToggle = document.getElementById('sound-toggle');
+
+        setTrajectoryEnabled(pathEnabled);
+
         document.getElementById('start-button').addEventListener('click', () => {
             document.getElementById('start-screen').hidden = true;
+            announce('Game started. Drag back from the ball to aim.');
         });
+
+        trajectoryToggle.addEventListener('click', () => {
+            setTrajectoryEnabled(!pathEnabled);
+            announce(`Shot forecast ${pathEnabled ? 'enabled' : 'disabled'}.`);
+        });
+
+        undoButton.addEventListener('click', undoLastShot);
+
+        playAgainButton.addEventListener('click', restartCampaign);
+
+        soundToggle.addEventListener('click', async () => {
+            if (soundEnabled) {
+                soundEnabled = false;
+                soundToggle.textContent = 'Sound: Off';
+                soundToggle.setAttribute('aria-pressed', 'false');
+                return;
+            }
+
+            try {
+                if (!audioContext) {
+                    if (typeof window.AudioContext !== 'function') {
+                        throw new Error('Web Audio API is not supported.');
+                    }
+
+                    audioContext = new window.AudioContext();
+                }
+
+                await audioContext.resume();
+
+                if (audioContext.state !== 'running') {
+                    throw new Error('Audio context did not start.');
+                }
+
+                soundEnabled = true;
+                soundToggle.textContent = 'Sound: On';
+                soundToggle.setAttribute('aria-pressed', 'true');
+                playTone(520, .08);
+            } catch (error) {
+                soundEnabled = false;
+                soundToggle.textContent = 'Audio unavailable';
+                soundToggle.setAttribute('aria-pressed', 'false');
+                soundToggle.disabled = true;
+                console.warn('Audio could not be enabled.', error);
+            }
+        });
+
+        bestScore = readBestScore();
+        updateBestScoreLabel();
         new Phaser.Game(config);
     </script>
 </body>
