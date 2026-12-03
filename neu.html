@@ -122,11 +122,12 @@
         <section id="start-screen" aria-labelledby="start-title">
             <p class="eyebrow">DHBW Stuttgart · Campus Championship</p>
             <h1 id="start-title">Black Hole<br>Mini Golf</h1>
-            <p class="intro">Keep your academic standing: dodge the black holes and finish the semester with the fewest strokes.</p>
+            <p class="intro">Welcome to the DHBW Stuttgart campus course. Dodge the exam black holes, keep your academic
+                standing, and putt your way through the semester.</p>
             <button id="start-button" type="button">Start game</button>
         </section>
-        <div id="hint">Drag backward from the ball to aim · Release to shoot · R to retry · N for next hole after
-            winning</div>
+        <div id="hint">Drag backward from the ball to aim · Release to shoot · R to retake exam · N for next exam after
+            passing</div>
     </div>
     <script>
         'use strict';
@@ -206,7 +207,7 @@
                 onComplete: () => notice.setText('EXAM NOT PASSED!\nEXMATRICULATED!\nPress R to retake the exam')
             });
         }
-        function win() { if (won || lost) return; won = true; notice.setText(`HOLE COMPLETE!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for next hole`); }
+        function win() { if (won || lost) return; won = true; notice.setText(`EXAM PASSED!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for next exam`); }
         function step(dt) {
             if (won || lost) return; const l = LEVELS[levelIndex]; let ax = 0, ay = 0;
             for (const [x, y, r, power] of l.holes) { const dx = x - ball.x, dy = y - ball.y, d = len(dx, dy); if (d < r + R * .5) { lose(x, y); return; } if (d > r + RING_EXTRA) continue; const f = Math.min(2500, power / Math.max(1000, d * d)); ax += f * dx / Math.max(1, d); ay += f * dy / Math.max(1, d); }
@@ -315,7 +316,7 @@
                     sceneRef = this; courseG = this.add.graphics(); dynamicG = this.add.graphics(); ballShape = this.add.circle(0, 0, R, 0xffffff).setStrokeStyle(2, 0xb4e5f0).setDepth(5); readyText = this.add.text(0, 0, 'READY', { fontFamily: 'system-ui', fontSize: '12px', color: '#fff2c7', fontStyle: 'bold', stroke: '#091822', strokeThickness: 4 }).setOrigin(.5).setDepth(6); hud = this.add.text(24, 20, '', { fontFamily: 'system-ui', fontSize: '19px', color: '#ecfff6', fontStyle: 'bold' }).setDepth(10); help = this.add.text(24, 58, '', { fontFamily: 'system-ui', fontSize: '15px', color: '#a6cbbd' }).setDepth(10); notice = this.add.text(W / 2, H / 2, '', { fontFamily: 'system-ui', fontSize: '38px', color: '#fff2c7', fontStyle: 'bold', align: 'center', stroke: '#091822', strokeThickness: 8 }).setOrigin(.5).setDepth(20); setupLevel();
                     this.input.on('pointerdown', p => { if (!canShoot()) return; dragging = true; aimX = p.x; aimY = p.y; });
                     this.input.on('pointermove', p => { if (dragging) { aimX = p.x; aimY = p.y; } });
-                    this.input.on('pointerup', p => { if (!dragging) return; dragging = false; const dx = ball.x - p.x, dy = ball.y - p.y, d = len(dx, dy); if (d < 7) return; const v = Math.min(d, 150) / d * 5.5; ball.vx += dx * v; ball.vy += dy * v; strokes++; hud.setText(`HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${LEVELS[levelIndex].name}    |    PAR ${LEVELS[levelIndex].par}    |    STROKES ${strokes}    |    TOTAL ${total}`); });
+                    this.input.on('pointerup', p => { if (!dragging) return; dragging = false; const dx = ball.x - p.x, dy = ball.y - p.y, d = len(dx, dy); if (d < 7) return; const v = Math.min(d, 150) / d * 5.5; ball.vx += dx * v; ball.vy += dy * v; strokes++; hud.setText(`EXAM ${levelIndex + 1}/${LEVELS.length}  •  ${LEVELS[levelIndex].name}    |    PAR ${LEVELS[levelIndex].par}    |    STROKES ${strokes}    |    TOTAL ${total}`); });
                     this.input.keyboard.on('keydown-R', () => setupLevel()); this.input.keyboard.on('keydown-N', () => { if (won) { total += strokes; levelIndex = (levelIndex + 1) % LEVELS.length; if (levelIndex === 0) total = 0; setupLevel(); } });
                 }, update(t, delta) { acc += Math.min(.06, delta / 1000); let count = 0; while (acc >= STEP && count++ < MAX_STEPS) { step(STEP); acc -= STEP; } if (count >= MAX_STEPS) acc = 0; draw(t); }
             }
