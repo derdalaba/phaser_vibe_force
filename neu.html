@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Black Hole Mini Golf | Phaser 4</title>
+    <script src="phaser.js"></script>
+    <style>
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            background: #0b1420;
+            color: #e8f6f0;
+            font: 16px system-ui, sans-serif;
+            overflow: hidden
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        #game {
+            width: min(100vw, calc(100vh * 1.5));
+            aspect-ratio: 3/2;
+            position: relative
+        }
+
+        #game canvas {
+            display: block
+        }
+
+        #hint {
+            position: absolute;
+            left: 12px;
+            bottom: 9px;
+            color: #c4d6d0;
+            font-size: 12px;
+            pointer-events: none
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game">
+        <div id="hint">Drag backward from the ball to aim · Release to shoot · R to retry · N for next hole after
+            winning</div>
+    </div>
+    <script>
+        'use strict';
+        const W = 960, H = 640, R = 9, STEP = 1 / 120, MAX_STEPS = 10;
+        // Gravity acts only within the visible outermost ring.
+        const RING_EXTRA = 38;
+        // Fairways are polygons. All coordinates are in Phaser's 960 x 640 world.
+        const LEVELS = [
+            {
+                name: 'The Crescent', par: 3, start: [145, 320], goal: [785, 320],
+                path: [[70, 240], [270, 240], [340, 160], [625, 160], [690, 240], [890, 240], [890, 400], [690, 400], [625, 480], [340, 480], [270, 400], [70, 400]],
+                holes: [[485, 320, 26, 230000]], obstacles: [[350, 245, 26], [625, 395, 26]]
+            },
+            {
+                name: 'Dogleg Galaxy', par: 4, start: [140, 475], goal: [795, 165],
+                path: [[65, 365], [350, 365], [350, 115], [895, 115], [895, 305], [550, 305], [550, 570], [65, 570]],
+                holes: [[430, 260, 26, 190000], [690, 210, 23, 155000]], obstacles: [[270, 440, 28], [580, 190, 22]]
+            },
+            {
+                name: 'The S-Bend', par: 5, start: [130, 175], goal: [805, 480],
+                path: [[65, 80], [505, 80], [505, 220], [890, 220], [890, 565], [420, 565], [420, 410], [65, 410]],
+                holes: [[385, 240, 27, 230000], [650, 400, 31, 245000]], obstacles: [[285, 180, 30], [540, 485, 27], [775, 305, 24]]
+            }
+        ];
+        let sceneRef, ball, levelIndex = 0, strokes = 0, total = 0, won = false, lost = false, dragging = false, aimX = 0, aimY = 0, acc = 0;
+        let courseG, dynamicG, hud, notice, help, ballShape;
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const len = (x, y) => Math.hypot(x, y);
+        function pointInPolygon(x, y, poly) {
+            let inside = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                const a = poly[i], b = poly[j]; if (((a[1] > y) !== (b[1] > y)) && (x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0])) inside = !inside;
+            } return inside;
+        }
+        function closestSegment(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1); return [ax + t * dx, ay + t * dy]; }
+        function polygon(g, p) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++)g.lineTo(p[i][0], p[i][1]); g.closePath(); }
+        function setupLevel() {
+            const l = LEVELS[levelIndex]; ball = { x: l.start[0], y: l.start[1], vx: 0, vy: 0 }; strokes = 0; won = false; lost = false; dragging = false; acc = 0;
+            courseG.clear();
+            // Shadow, stone edging, felt, and subtle fairway stripes.
+            courseG.fillStyle(0x02080b, .55); polygon(courseG, l.path.map(([x, y]) => [x + 8, y + 10])); courseG.fillPath();
+            courseG.fillStyle(0x344b43); polygon(courseG, l.path); courseG.fillPath();
+            courseG.lineStyle(17, 0x8f9e8b); polygon(courseG, l.path); courseG.strokePath();
+            courseG.lineStyle(7, 0xd1dbc0); polygon(courseG, l.path); courseG.strokePath();
+            courseG.fillStyle(0x216d54); polygon(courseG, l.path); courseG.fillPath();
+            // Decorative details remain inside the course.
+            for (const [x, y, r] of l.obstacles) { courseG.fillStyle(0x142d31); courseG.fillCircle(x + 3, y + 4, r + 6); courseG.fillStyle(0x9cb6aa); courseG.fillCircle(x, y, r + 4); courseG.fillStyle(0x465c5d); courseG.fillCircle(x, y, r); courseG.fillStyle(0x6f8582); courseG.fillCircle(x - r * .2, y - r * .25, r * .45); }
+            courseG.fillStyle(0x081915); courseG.fillCircle(l.goal[0], l.goal[1], 17); courseG.lineStyle(3, 0xd2f6c9); courseG.strokeCircle(l.goal[0], l.goal[1], 18);
+            courseG.lineStyle(3, 0xf9e9a3); courseG.beginPath(); courseG.moveTo(l.goal[0] + 12, l.goal[1] - 5); courseG.lineTo(l.goal[0] + 12, l.goal[1] - 75); courseG.strokePath();
+            courseG.fillStyle(0xffc86a); courseG.fillTriangle(l.goal[0] + 12, l.goal[1] - 74, l.goal[0] + 60, l.goal[1] - 60, l.goal[0] + 12, l.goal[1] - 48);
+            hud.setText(`HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${l.name}    |    PAR ${l.par}    |    STROKES ${strokes}    |    TOTAL ${total}`);
+            notice.setText(''); help.setText('Drag backward from the ball to shoot. Gravity only acts inside the purple rings.'); ballShape.setPosition(ball.x, ball.y);
+        }
+        function lose() { if (won || lost) return; lost = true; notice.setText('SWALLOWED!\nPress R to retry'); }
+        function win() { if (won || lost) return; won = true; notice.setText(`HOLE COMPLETE!\n${strokes} strokes  •  Par ${LEVELS[levelIndex].par}\nPress N for next hole`); }
+        function step(dt) {
+            if (won || lost) return; const l = LEVELS[levelIndex]; let ax = 0, ay = 0;
+            for (const [x, y, r, power] of l.holes) { const dx = x - ball.x, dy = y - ball.y, d = len(dx, dy); if (d < r + R * .5) { lose(); return; } if (d > r + RING_EXTRA) continue; const f = Math.min(2500, power / Math.max(1000, d * d)); ax += f * dx / Math.max(1, d); ay += f * dy / Math.max(1, d); }
+            ball.vx += ax * dt; ball.vy += ay * dt; const damp = Math.exp(-.9 * dt); ball.vx *= damp; ball.vy *= damp;
+            const oldX = ball.x, oldY = ball.y; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+            // Resolve collisions with fairway boundary segments, with inward normals.
+            for (let iteration = 0; iteration < 3; iteration++) {
+                let best = null, dist = Infinity; const p = l.path;
+                for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; const [cx, cy] = closestSegment(ball.x, ball.y, ...a, ...b); const d = len(ball.x - cx, ball.y - cy); if (d < dist) { dist = d; best = [cx, cy]; } }
+                const inside = pointInPolygon(ball.x, ball.y, p);
+                if (inside && dist >= R) break;
+                if (!best) break;
+                let nx = ball.x - best[0], ny = ball.y - best[1], d = len(nx, ny);
+                if (!inside) { nx = -nx; ny = -ny; } if (d < .0001) { nx = ball.x - oldX; ny = ball.y - oldY; d = len(nx, ny) || 1; }
+                nx /= d; ny /= d; ball.x = best[0] + nx * (R + .2); ball.y = best[1] + ny * (R + .2);
+                const vn = ball.vx * nx + ball.vy * ny; if (vn < 0) { ball.vx -= 1.72 * vn * nx; ball.vy -= 1.72 * vn * ny; }
+            }
+            // Round bumpers inside the fairway.
+            for (const [x, y, r] of l.obstacles) { const dx = ball.x - x, dy = ball.y - y, d = len(dx, dy); if (d < R + r + 4) { const nx = dx / (d || 1), ny = dy / (d || 1); ball.x = x + nx * (R + r + 4); ball.y = y + ny * (R + r + 4); const vn = ball.vx * nx + ball.vy * ny; if (vn < 0) { ball.vx -= 1.8 * vn * nx; ball.vy -= 1.8 * vn * ny; } } }
+            if (len(ball.x - l.goal[0], ball.y - l.goal[1]) < 17 && len(ball.vx, ball.vy) < 150) win();
+            if (len(ball.vx, ball.vy) < 1) { ball.vx = 0; ball.vy = 0; }
+        }
+        function draw(time) {
+            dynamicG.clear(); const l = LEVELS[levelIndex];
+            for (const [x, y, r] of l.holes) { dynamicG.lineStyle(5, 0x9868fc, .18); for (let k = 3; k >= 1; k--) { dynamicG.strokeCircle(x, y, r + 8 + k * 9); } dynamicG.fillStyle(0x7940b6, .35); dynamicG.fillCircle(x, y, r + 9); dynamicG.fillStyle(0x0b0615); dynamicG.fillCircle(x, y, r); dynamicG.lineStyle(4, 0xcda1ff); dynamicG.strokeCircle(x, y, r + 2); dynamicG.fillStyle(0x000000); dynamicG.fillCircle(x, y, r - 5); }
+            if (dragging && !won && !lost) { const dx = ball.x - aimX, dy = ball.y - aimY, d = len(dx, dy), m = Math.min(150, d), nx = dx / (d || 1), ny = dy / (d || 1); dynamicG.lineStyle(4, 0xffe7a3); dynamicG.beginPath(); dynamicG.moveTo(ball.x, ball.y); dynamicG.lineTo(ball.x + nx * m * 1.7, ball.y + ny * m * 1.7); dynamicG.strokePath(); dynamicG.fillStyle(0xffe7a3); dynamicG.fillCircle(ball.x + nx * m * 1.7, ball.y + ny * m * 1.7, 5); }
+            ballShape.setPosition(ball.x, ball.y);
+        }
+        const config = {
+            type: Phaser.AUTO, parent: 'game', width: W, height: H, backgroundColor: '#10212a', scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: W, height: H }, scene: {
+                create() {
+                    sceneRef = this; courseG = this.add.graphics(); dynamicG = this.add.graphics(); ballShape = this.add.circle(0, 0, R, 0xffffff).setStrokeStyle(2, 0xb4e5f0).setDepth(5); hud = this.add.text(24, 20, '', { fontFamily: 'system-ui', fontSize: '19px', color: '#ecfff6', fontStyle: 'bold' }).setDepth(10); help = this.add.text(24, 58, '', { fontFamily: 'system-ui', fontSize: '15px', color: '#a6cbbd' }).setDepth(10); notice = this.add.text(W / 2, H / 2, '', { fontFamily: 'system-ui', fontSize: '38px', color: '#fff2c7', fontStyle: 'bold', align: 'center', stroke: '#091822', strokeThickness: 8 }).setOrigin(.5).setDepth(20); setupLevel();
+                    this.input.on('pointerdown', p => { if (won || lost || len(ball.vx, ball.vy) > 15) return; dragging = true; aimX = p.x; aimY = p.y; });
+                    this.input.on('pointermove', p => { if (dragging) { aimX = p.x; aimY = p.y; } });
+                    this.input.on('pointerup', p => { if (!dragging) return; dragging = false; const dx = ball.x - p.x, dy = ball.y - p.y, d = len(dx, dy); if (d < 7) return; const v = Math.min(d, 150) / d * 5.5; ball.vx += dx * v; ball.vy += dy * v; strokes++; hud.setText(`HOLE ${levelIndex + 1}/${LEVELS.length}  •  ${LEVELS[levelIndex].name}    |    PAR ${LEVELS[levelIndex].par}    |    STROKES ${strokes}    |    TOTAL ${total}`); });
+                    this.input.keyboard.on('keydown-R', () => setupLevel()); this.input.keyboard.on('keydown-N', () => { if (won) { total += strokes; levelIndex = (levelIndex + 1) % LEVELS.length; if (levelIndex === 0) total = 0; setupLevel(); } });
+                }, update(t, delta) { acc += Math.min(.06, delta / 1000); let count = 0; while (acc >= STEP && count++ < MAX_STEPS) { step(STEP); acc -= STEP; } if (count >= MAX_STEPS) acc = 0; draw(t); }
+            }
+        };
+        new Phaser.Game(config);
+    </script>
+</body>
+
+</html>
